@@ -1,20 +1,14 @@
 {
-  "name": "Luculucu by Valan",
+  "name": "Luculucu POS",
   "short_name": "Luculucu POS",
   "description": "Kasir dan pembukuan toko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "dir": "ltr",
   "background_color": "#ffffff",
   "theme_color": "#4338ca",
   "icons": [
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
