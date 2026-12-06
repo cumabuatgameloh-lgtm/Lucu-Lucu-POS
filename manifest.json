@@ -1,13 +1,24 @@
 {
-  "background_color": "#ffffff",
-  "dir": "ltr",
+  "name": "Luculucu by Valan",
+  "short_name": "Luculucu POS",
+  "description": "Kasir dan pembukuan toko",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "name": "cumabuatgameloh-lgtm.github",
-  "orientation": "any",
-  "scope": "/",
-  "short_name": "cumabuatgameloh-lgtm.github",
-  "start_url": "/",
+  "orientation": "portrait",
+  "dir": "ltr",
+  "background_color": "#ffffff",
   "theme_color": "#4338ca",
-  "id": "Lucu-Lucu by Valan",
-  "description": "Kasir dan pembukuan toko"
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
