@@ -710,7 +710,7 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div class="md:col-span-2">
               <label class="text-xs text-slate-500">URL Web App Google Apps Script (/exec)</label>
-              <input type="text" id="cfgScriptUrl" class="border rounded-xl px-3 py-2 text-sm w-full mt-1 font-mono text-xs" />
+              <input type="text" id="cfgScriptUrl" placeholder="Tempel URL Web App Google Apps Script (https://script.google.com/macros/s/.../exec)" class="border rounded-xl px-3 py-2 text-sm w-full mt-1 font-mono text-xs" />
             </div>
             <div>
               <label class="text-xs text-slate-500 font-semibold text-rose-700">Kode PIN Keamanan Reset (4-6 Digit)</label>
@@ -1304,7 +1304,7 @@
   </nav>
 
   <script>
-    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwBSKT0gQ1fY-UmszCyNunkdXuO9-3aa6usxrOesOeyO8rrOgT3NEHd3tkYvLqS9ct_/exec';
+    const DEFAULT_SCRIPT_URL = '';
     const STORAGE_KEY = 'bukutoko_pro_v2';
     const PENDING_SYNC_KEY = 'bukutoko_pro_pending_push';
     const LAST_LOCAL_MUTATION_KEY = 'bukutoko_pro_last_local_mutation';
@@ -1524,7 +1524,7 @@
             units: Array.isArray(parsed.units) && parsed.units.length ? parsed.units : state.units,
             skuCounter: Number(parsed.skuCounter || 0),
             resetPin: String(parsed.resetPin || '123456'),
-            scriptUrl: parsed.scriptUrl || DEFAULT_SCRIPT_URL
+            scriptUrl: typeof parsed.scriptUrl === 'string' ? parsed.scriptUrl : DEFAULT_SCRIPT_URL
           };
           if (Array.isArray(state.purchases)) {
             state.purchases.forEach((p, i) => {
@@ -2003,8 +2003,15 @@
     }
 
     async function syncPullFromSheets(notify = false, force = false) {
-      const url = state.scriptUrl || DEFAULT_SCRIPT_URL;
-      if (!url) return;
+      const url = (state.scriptUrl || DEFAULT_SCRIPT_URL || '').trim();
+      if (!url) {
+        if (statusEl) {
+          statusEl.className = 'text-[11px] md:text-xs text-slate-500 mt-0.5 truncate';
+          statusEl.textContent = 'Status Sinkronisasi: Mode Lokal (URL Apps Script belum diatur)';
+        }
+        if (notify) alert('URL Web App Google Apps Script (/exec) belum diisi. Silakan tempel URL Anda di menu Pengaturan bagian 3.');
+        return;
+      }
       const statusEl = document.getElementById('syncStatusText');
 
       // 1. Cegah panggilan tarik data ganda bertabrakan
@@ -2111,8 +2118,15 @@
 
     async function syncPushToSheets(notify = false) {
       saveLocal(true);
-      const url = state.scriptUrl || DEFAULT_SCRIPT_URL;
-      if (!url) return;
+      const url = (state.scriptUrl || DEFAULT_SCRIPT_URL || '').trim();
+      if (!url) {
+        if (statusEl) {
+          statusEl.className = 'text-[11px] md:text-xs text-slate-500 mt-0.5 truncate';
+          statusEl.textContent = 'Status Sinkronisasi: Tersimpan Lokal (URL Apps Script belum diatur)';
+        }
+        if (notify) alert('URL Web App Google Apps Script (/exec) belum diisi. Silakan tempel URL Anda di menu Pengaturan bagian 3.');
+        return;
+      }
       const statusEl = document.getElementById('syncStatusText');
       if (typeof navigator !== 'undefined' && navigator.onLine === false) {
         if (statusEl) {
@@ -2460,7 +2474,7 @@
       state.wallets.tunai = Number(document.getElementById('cfgWalletTunai').value || 0);
       state.wallets.qris = Number(document.getElementById('cfgWalletQris').value || 0);
       state.wallets.agen = Number(document.getElementById('cfgWalletAgen').value || 0);
-      state.scriptUrl = document.getElementById('cfgScriptUrl').value.trim() || DEFAULT_SCRIPT_URL;
+      state.scriptUrl = document.getElementById('cfgScriptUrl').value.trim();
       const pinInp = document.getElementById('cfgResetPin')?.value.trim();
       if (pinInp) {
         if (!/^\d{4,6}$/.test(pinInp)) {
@@ -5652,8 +5666,8 @@ function doPost(e) {
         }
         // Dorong antrean lokal ke Sheets di latar belakang tanpa menimpa layar
         syncPushToSheets(false);
-      } else if (!hasLocalData()) {
-        // Hanya tarik otomatis saat perangkat benar-benar kosong (penggunaan perdana)
+      } else if (!hasLocalData() && (state.scriptUrl || '').trim()) {
+        // Hanya tarik otomatis saat perangkat benar-benar kosong dan URL Apps Script sudah diisi
         syncPullFromSheets(false, false);
       } else if (statusEl) {
         statusEl.className = 'text-[11px] md:text-xs text-emerald-600 mt-0.5 truncate';
