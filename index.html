@@ -4,15 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#4338ca" />
-  <meta name="app-version" content="13.9.6" />
+  <meta name="app-version" content="13.9.7" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Luculucu by Valan - Pembukuan Toko & Jasa Digital (v13.9.6 APK Ready)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com" onerror="document.documentElement.classList.add('offline-no-tailwind')"></script>
+  <title>Luculucu by Valan - Pembukuan Toko & Jasa Digital (v13.9.7 APK Ready)</title>
+  <!-- Tampilan (Tailwind) dan font dimuat dari file lokal agar rapi saat offline -->
+  <link rel="stylesheet" href="./libs/tailwind.css" />
   <!-- Library lokal: dipakai lebih dulu agar aplikasi tetap jalan tanpa internet -->
   <script src="./libs/chart.min.js"></script>
   <script src="./libs/xlsx.full.min.js"></script>
@@ -40,48 +38,9 @@
   </script>
   <style id="offlineFallbackStyle">
     /* Fallback dasar mandiri jika Tailwind CDN tidak termuat saat offline */
-    *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #1e293b; }
-    .hidden { display: none !important; }
-    .flex { display: flex; }
-    .inline-flex { display: inline-flex; }
-    .grid { display: grid; }
-    .block { display: block; }
-    .w-full { width: 100%; }
-    .max-w-7xl { max-width: 80rem; margin-left: auto; margin-right: auto; }
-    .rounded-2xl { border-radius: 1rem; }
-    .rounded-3xl { border-radius: 1.5rem; }
-    .rounded-xl { border-radius: 0.75rem; }
-    .bg-white { background-color: #ffffff; }
-    .shadow-sm { box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
-    button, select, input, textarea { font-family: inherit; }
-    button { cursor: pointer; }
-    table { border-collapse: collapse; width: 100%; }
-    th, td { padding: 0.45rem 0.5rem; border-bottom: 1px solid #e2e8f0; }
-    .space-y-4 > * + * { margin-top: 1rem; }
-    .space-y-3 > * + * { margin-top: 0.75rem; }
-    .space-y-2 > * + * { margin-top: 0.5rem; }
-    .gap-2 { gap: 0.5rem; }
-    .gap-3 { gap: 0.75rem; }
-    .p-4 { padding: 1rem; }
-    .p-3 { padding: 0.75rem; }
-    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
-    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
-    .text-xs { font-size: 0.75rem; }
-    .text-sm { font-size: 0.875rem; }
-    .font-bold, .font-extrabold { font-weight: 700; }
-    .border { border: 1px solid #cbd5e1; }
-    .fixed { position: fixed; }
-    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
-    .inset-x-0 { left: 0; right: 0; }
-    .bottom-0 { bottom: 0; }
-    .z-40 { z-index: 40; }
-    .z-50 { z-index: 50; }
-    .overflow-x-auto { overflow-x: auto; }
-    .items-center { align-items: center; }
-    .justify-between { justify-content: space-between; }
-    .justify-center { justify-content: center; }
-    .flex-wrap { flex-wrap: wrap; }
+    /* Catatan: kelas utilitas Tailwind sekarang dimuat dari ./libs/tailwind.css.
+       Blok ini hanya menyimpan aturan tampilan khusus aplikasi. */
+    body { margin: 0; background: #f1f5f9; color: #1e293b; }
     /* Mobile UX & Touch Comfort Enhancements */
     html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
     body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; padding-bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
@@ -2799,6 +2758,8 @@
     }
 
     function openPaymentModal(type) {
+      const payModal = document.getElementById('paymentModal');
+      if (!payModal) return alert('Layar pembayaran tidak ditemukan. Muat ulang aplikasi.');
       pendingPaymentType = type;
       if (type === 'fisik') {
         if (cart.length === 0) return alert('Keranjang belanja masih kosong. Scan atau pilih produk terlebih dahulu.');
@@ -2827,13 +2788,21 @@
       selectPayMethod('Kas (Tunai)');
       recalcChange();
 
-      document.getElementById('paymentModal').classList.remove('hidden');
-      document.getElementById('paymentModal').classList.add('flex');
+      // Tampilkan layar bayar di atas semua panel; gaya inline menjaga tetap tampil
+      // walau file tampilan (CSS) gagal dimuat di perangkat.
+      payModal.classList.remove('hidden');
+      payModal.classList.add('flex');
+      payModal.style.display = 'flex';
+      payModal.style.zIndex = '60';
+      payModal.scrollTop = 0;
     }
 
     function closePaymentModal() {
-      document.getElementById('paymentModal').classList.add('hidden');
-      document.getElementById('paymentModal').classList.remove('flex');
+      const payModal = document.getElementById('paymentModal');
+      if (!payModal) return;
+      payModal.classList.add('hidden');
+      payModal.classList.remove('flex');
+      payModal.style.display = 'none';
     }
 
     function selectPayMethod(method) {
@@ -5855,42 +5824,104 @@ function doPost(e) {
       reader.readAsText(file);
     }
 
-    async function checkAndApplyOneClickUpdate(manualTrigger = false) {
+    // ==== PEMBARUAN APLIKASI (1x KLIK) ====
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '0';
+    const UPDATE_INFO_URL = 'https://cumabuatgameloh-lgtm.github.io/Lucu-Lucu-POS/version.json';
+    const APK_DOWNLOAD_URL = 'https://github.com/cumabuatgameloh-lgtm/Lucu-Lucu-POS/releases/latest/download/Luculucu-POS.apk';
+
+    function isNativeApp() {
+      return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+    }
+
+    function compareAppVersion(a, b) {
+      const pa = String(a || '').split('.').map(n => parseInt(n, 10) || 0);
+      const pb = String(b || '').split('.').map(n => parseInt(n, 10) || 0);
+      for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+        const d = (pa[i] || 0) - (pb[i] || 0);
+        if (d !== 0) return d > 0 ? 1 : -1;
+      }
+      return 0;
+    }
+
+    function setUpdateStatus(text, ok = true) {
       const statusEl = document.getElementById('syncStatusText');
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-        if (manualTrigger) {
-          alert('Perangkat sedang offline. Sambungkan ke internet untuk mengecek dan menerapkan pembaruan aplikasi.');
+      if (!statusEl) return;
+      statusEl.className = ok
+        ? 'text-[11px] md:text-xs text-emerald-600 mt-0.5 truncate'
+        : 'text-[11px] md:text-xs text-amber-700 mt-0.5 truncate';
+      statusEl.textContent = text;
+    }
+
+    async function openExternalUrl(url) {
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) {
+          await window.Capacitor.Plugins.Browser.open({ url });
+          return;
         }
+      } catch (e) {}
+      const a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    async function checkAndApplyOneClickUpdate(manualTrigger = false) {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        if (manualTrigger) alert('Perangkat sedang offline. Sambungkan ke internet untuk mengecek pembaruan.');
         return;
       }
       try {
-        if (statusEl) {
-          statusEl.className = 'text-xs text-sky-600 mt-1';
-          statusEl.textContent = 'Status Sinkronisasi: Mengecek versi pembaruan aplikasi...';
+        setUpdateStatus('Status Sinkronisasi: Mengecek versi pembaruan aplikasi...');
+        const res = await fetch(UPDATE_INFO_URL + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('Server update tidak merespons (' + res.status + ').');
+        const info = await res.json();
+        const latest = String(info.version || '').trim();
+        if (!latest) throw new Error('File versi tidak valid.');
+
+        if (compareAppVersion(latest, APP_VERSION) <= 0) {
+          setUpdateStatus('Status Sinkronisasi: Aplikasi sudah versi terbaru (' + APP_VERSION + ').');
+          if (manualTrigger) alert('Aplikasi sudah memakai versi terbaru (' + APP_VERSION + ').');
+          return;
         }
+
+        const notes = info.notes ? ('\n\nCatatan: ' + info.notes) : '';
+
+        if (isNativeApp()) {
+          // APK tidak bisa menimpa dirinya sendiri; unduh APK baru lalu pasang.
+          const apkUrl = info.apkUrl || APK_DOWNLOAD_URL;
+          const lanjut = confirm('Versi baru ' + latest + ' tersedia (versi terpasang: ' + APP_VERSION + ').' + notes +
+            '\n\nAPK baru akan diunduh. Setelah unduhan selesai, buka file itu untuk memasang pembaruan. Data transaksi tetap aman bila Anda sudah sinkron ke Google Sheets.');
+          if (!lanjut) return;
+          setUpdateStatus('Status Sinkronisasi: Membuka unduhan APK versi ' + latest + '...');
+          await openExternalUrl(apkUrl);
+          setUpdateStatus('Status Sinkronisasi: Unduhan APK versi ' + latest + ' dibuka di browser.');
+          alert('Unduhan APK dibuka di browser. Pasang file tersebut untuk memakai versi ' + latest + '.');
+          return;
+        }
+
+        // Versi web/PWA: bersihkan cache lama lalu muat ulang dari server.
+        const lanjut = !manualTrigger || confirm('Versi baru ' + latest + ' tersedia (versi terpasang: ' + APP_VERSION + ').' + notes +
+          '\n\nPerbarui sekarang? Data transaksi & stok tetap aman tersimpan.');
+        if (!lanjut) return;
+        saveLocal(localStorage.getItem(PENDING_SYNC_KEY) === '1');
         if ('serviceWorker' in navigator) {
           const regs = await navigator.serviceWorker.getRegistrations();
           for (const reg of regs) {
             try { await reg.update(); } catch (e) {}
-            if (reg.waiting) {
-              reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-            }
+            if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           }
         }
         if ('caches' in window) {
           const keys = await caches.keys();
           await Promise.all(keys.map(k => caches.delete(k)));
         }
-        saveLocal(localStorage.getItem(PENDING_SYNC_KEY) === '1');
-        if (manualTrigger) {
-          alert('Cache lama dibersihkan & aplikasi akan dimuat ulang ke versi terbaru sekarang (data transaksi & stok tetap aman tersimpan).');
-        }
-        const cleanUrl = window.location.origin + window.location.pathname + '?v=' + Date.now();
-        window.location.replace(cleanUrl);
+        window.location.replace(window.location.origin + window.location.pathname + '?v=' + Date.now());
       } catch (err) {
-        if (manualTrigger) {
-          alert('Gagal memuat ulang update otomatis: ' + (err.message || err));
-        }
+        setUpdateStatus('Status Sinkronisasi: Gagal cek update — ' + (err.message || err), false);
+        if (manualTrigger) alert('Gagal memeriksa pembaruan: ' + (err.message || err));
       }
     }
 

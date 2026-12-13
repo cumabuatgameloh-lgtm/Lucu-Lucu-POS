@@ -1,10 +1,12 @@
-const CACHE_NAME = 'luculucu-pos-v2';
+const CACHE_NAME = 'luculucu-pos-v3';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
+  './libs/tailwind.css',
+  './libs/fonts/plus-jakarta-sans-latin.woff2',
   './libs/chart.min.js',
   './libs/xlsx.full.min.js',
   './libs/html5-qrcode.min.js'

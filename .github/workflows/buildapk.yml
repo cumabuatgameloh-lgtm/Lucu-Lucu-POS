@@ -5,6 +5,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,6 +20,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+
+      - name: Simpan kunci tanda tangan APK (agar update bisa dipasang di atas versi lama)
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: luculucu-debug-keystore-v1
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -95,9 +104,20 @@ jobs:
       - name: Verify APK Output
         run: |
           ls -lh android/app/build/outputs/apk/debug/app-debug.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk Luculucu-POS.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Luculucu-POS-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: Luculucu-POS.apk
+
+      - name: Terbitkan APK ke Release (tautan unduh tetap)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: Luculucu POS - APK Terbaru
+          body: |
+            APK terbaru Luculucu POS. Tekan tombol Update di aplikasi untuk mengunduh versi ini.
+          files: Luculucu-POS.apk
+          make_latest: true
