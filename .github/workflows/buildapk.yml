@@ -127,6 +127,15 @@ jobs:
           fi
           grep -n 'BLUETOOTH' "$MANIFEST" || true
 
+      - name: Izin penyimpanan untuk folder unduhan (Android 10 ke bawah)
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          if [ -f "$MANIFEST" ] && ! grep -q 'WRITE_EXTERNAL_STORAGE' "$MANIFEST"; then
+            sed -i 's|<application|<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n    <application|' "$MANIFEST"
+            echo "Izin penyimpanan ditambahkan."
+          fi
+          grep -n 'EXTERNAL_STORAGE' "$MANIFEST" || true
+
       - name: Pasang plugin cetak Bluetooth Classic (SPP)
         run: |
           set -e

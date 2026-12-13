@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#4338ca" />
-  <meta name="app-version" content="13.13.0" />
+  <meta name="app-version" content="13.15.0" />
   <meta name="app-build" content="0" />
   <meta name="app-build-time" content="" />
   <link rel="manifest" href="./manifest.json" />
@@ -110,7 +110,6 @@
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </button>
           </div>
-          <img id="headerStoreLogo" src="./icon-512.png" alt="Logo Toko" onerror="this.style.display='none'" class="w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-2xl object-contain bg-indigo-50/70 border border-indigo-200 p-1 shadow-xs shrink-0" />
         </div>
       </div>
 
@@ -183,7 +182,6 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input type="month" id="chartMonthPicker" onchange="renderChart()" class="border rounded-xl px-3 py-1.5 text-sm" />
-            <button type="button" onclick="exportSectionExcel('dashboard')" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold">Export Excel Dashboard</button>
           </div>
         </div>
         <canvas id="monthlyTrendChart" height="125"></canvas>
@@ -205,7 +203,6 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="openAllHistoryModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-bold">Riwayat Transaksi Semua</button>
-            <button type="button" onclick="exportCurrentMonthSalesExcel()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-2 rounded-xl text-xs font-semibold">Export Excel Bulan Ini</button>
           </div>
         </div>
 
@@ -345,7 +342,6 @@
       <div class="bg-white p-4 rounded-2xl shadow-sm overflow-x-auto">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h3 class="font-bold text-base">Riwayat Pembelian</h3>
-          <button type="button" onclick="exportSectionExcel('pembelian')" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold">Export Excel Pembelian</button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 mb-3 bg-slate-50 p-2.5 rounded-2xl">
           <input type="text" id="filterBuySearch" oninput="renderAll()" placeholder="Cari supplier, barang, barcode..." class="border rounded-xl px-3 py-1.5 text-xs bg-white sm:col-span-2" />
@@ -386,7 +382,6 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="resetStockForm(); switchStokSubtab('form');" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold">+ Tambah Barang</button>
-            <button type="button" onclick="exportSectionExcel('stok')" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold">Export Excel Stok</button>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-3 bg-slate-50 p-2.5 rounded-2xl">
@@ -547,7 +542,6 @@
       <div class="bg-white p-4 rounded-2xl shadow-sm overflow-x-auto">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h3 class="font-bold text-base">Mutasi Buku Kas</h3>
-          <button type="button" onclick="exportSectionExcel('kas')" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold">Export Excel Buku Kas</button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 mb-3 bg-slate-50 p-2.5 rounded-2xl">
           <input type="text" id="filterCashSearch" oninput="renderAll()" placeholder="Cari keterangan kas..." class="border rounded-xl px-3 py-1.5 text-xs bg-white sm:col-span-2" />
@@ -590,7 +584,6 @@
               <option value="Kas (Tunai)">Kas (Tunai)</option>
               <option value="QRIS">QRIS / Transfer Bank</option>
             </select>
-            <button type="button" onclick="exportSectionExcel('hutang')" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold">Export Excel Hutang Piutang</button>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 mb-3 bg-slate-50 p-2.5 rounded-2xl">
@@ -627,7 +620,6 @@
           <h2 class="font-bold text-base md:text-lg">Rekap Bulanan</h2>
           <div class="flex flex-wrap items-center gap-2">
             <input type="month" id="rekapMonthPicker" onchange="syncRekapMonth('tab')" class="border rounded-xl px-3 py-1.5 text-sm" />
-            <button type="button" onclick="exportSectionExcel('rekap')" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold">Export Excel Rekap</button>
           </div>
         </div>
         <div id="rekapCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-sm"></div>
@@ -723,13 +715,13 @@
           <div class="flex flex-wrap gap-2 pt-1">
             <button type="button" onclick="saveSystemSettings()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold">Simpan Saldo, PIN & URL Sinkronisasi</button>
             <button type="button" onclick="openAppsScriptGuideModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-semibold">Kode Apps Script (Tab Rapi)</button>
-            <button type="button" onclick="exportSectionExcel('pengaturan')" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-sm font-semibold">Export Excel Pengaturan & Dompet</button>
             <button type="button" onclick="openResetPinModal()" class="bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl text-sm font-semibold">Reset Semua Data (PIN)</button>
           </div>
           <div class="border-t pt-3 mt-2 flex flex-wrap items-center justify-between gap-2">
             <div>
               <p class="text-xs font-bold text-slate-700">Cadangan Offline Penuh (Backup & Restore JSON)</p>
-              <p class="text-[11px] text-slate-500">Simpan seluruh transaksi, stok, saldo, pengaturan printer, logo & PIN ke satu file cadangan di HP tanpa internet.</p>
+              <p class="text-[11px] text-slate-500">Simpan seluruh transaksi, stok, saldo, pengaturan printer, logo & PIN ke satu file cadangan di HP tanpa internet. File disimpan di folder Dokumen/Luculucu/Backup.</p>
+              <p class="text-[11px] text-slate-500">Export Excel juga disimpan ke folder Dokumen/Luculucu/Export.</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="exportFullBackupJson()" class="bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-xl text-xs font-semibold">Unduh Backup (.json)</button>
@@ -999,7 +991,6 @@
           <p class="text-xs text-slate-500">Seluruh transaksi dari transaksi pertama sampai transaksi terakhir (tanpa batas 1 bulan)</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="exportAllHistoryExcel()" class="bg-amber-600 hover:bg-amber-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold">Export Excel Semua</button>
           <button type="button" onclick="closeAllHistoryModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">✕</button>
         </div>
       </div>
@@ -4569,7 +4560,7 @@
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
-        reader.onerror = () => reject(new Error('Gagal membaca gambar struk.'));
+        reader.onerror = () => reject(new Error('Gagal membaca file.'));
         reader.readAsDataURL(blob);
       });
     }
@@ -4917,7 +4908,42 @@
     }
 
     // EXPORT & IMPORT EXCEL
-    function exportToExcel() {
+    const FOLDER_EXPORT = 'Luculucu/Export';
+    const FOLDER_BACKUP = 'Luculucu/Backup';
+
+    // Simpan file ke folder aplikasi di HP (APK) atau ke folder Unduhan (browser).
+    async function saveFileToFolder(blob, fileName, folder) {
+      if (isNativeApp()) {
+        const FS = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins.Filesystem : null;
+        if (!FS) throw new Error('Plugin Filesystem tidak tersedia di APK ini.');
+        try { if (FS.requestPermissions) await FS.requestPermissions(); } catch (e) {}
+        const data = await blobToBase64(blob);
+        await FS.writeFile({ path: folder + '/' + fileName, data, directory: 'DOCUMENTS', recursive: true });
+        return 'Dokumen/' + folder + '/' + fileName;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      return 'folder Unduhan (Downloads)';
+    }
+
+    async function saveWorkbookXlsx(wb, fileName) {
+      const data = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+      const blob = new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      try {
+        const lokasi = await saveFileToFolder(blob, fileName, FOLDER_EXPORT);
+        alert('File Excel tersimpan.\nLokasi: ' + lokasi + '\nNama file: ' + fileName);
+      } catch (err) {
+        alert('Gagal menyimpan file Excel: ' + (err.message || err));
+      }
+    }
+
+    async function exportToExcel() {
       if (typeof XLSX === 'undefined') {
         alert('Fitur Export Excel membutuhkan library XLSX yang belum dimuat (offline). Gunakan fitur "Unduh Backup (.json)" di menu Pengaturan untuk menyimpan seluruh data secara offline.');
         return;
@@ -4931,59 +4957,7 @@
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([
         { NamaToko: state.store.name, Subjudul: state.store.sub, Alamat: state.store.addr, KasTunai: state.wallets.tunai, QRIS: state.wallets.qris, SaldoAgen: state.wallets.agen }
       ]), 'Saldo_Identitas');
-      XLSX.writeFile(wb, `${state.store.name.replace(/\s+/g,'_')}_${todayStr()}.xlsx`);
-    }
-
-    function exportSectionExcel(sectionName) {
-      if (typeof XLSX === 'undefined') {
-        alert('Fitur Export Excel membutuhkan library XLSX yang belum dimuat (offline). Gunakan fitur "Unduh Backup (.json)" di menu Pengaturan.');
-        return;
-      }
-      const wb = XLSX.utils.book_new();
-      const storePrefix = state.store.name.replace(/\s+/g, '_');
-      if (sectionName === 'dashboard') {
-        const pickedMonth = document.getElementById('chartMonthPicker')?.value || currentMonthStr();
-        const monthSales = state.sales.filter(s => cleanDate(s.date).startsWith(pickedMonth));
-        const monthCash = state.cash.filter(c => cleanDate(c.date).startsWith(pickedMonth));
-        const omzet = monthSales.reduce((a, b) => a + Number(b.total || 0), 0);
-        const laba = monthSales.reduce((a, b) => a + Number(b.profit || 0), 0);
-        const keluar = monthCash.filter(c => c.type === 'Keluar').reduce((a, b) => a + Number(b.amount || 0), 0);
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([
-          { Bulan: pickedMonth, KasTunai: state.wallets.tunai, SaldoQRIS: state.wallets.qris, SaldoAgenDigital: state.wallets.agen, OmzetBulan: omzet, LabaKotorBulan: laba, PengeluaranKasBulan: keluar, LabaBersihEstimasi: laba - keluar }
-        ]), 'Ringkasan_Dashboard');
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(monthSales.map(s => ({ Tanggal: cleanDate(s.date), Jenis: s.kind, Rincian: s.summary, Qty: getSaleTotalQty(s), MetodeBayar: s.payMethod, Total: s.total, LabaKotor: s.profit }))), 'Transaksi_Bulan_Ini');
-        XLSX.writeFile(wb, `${storePrefix}_Dashboard_${pickedMonth}.xlsx`);
-      } else if (sectionName === 'pembelian') {
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.purchases.map(p => ({ Tanggal: cleanDate(p.date), Supplier: p.supplier, Barcode: p.barcode || '', NamaBarang: p.itemName, Qty: p.qty, Satuan: p.unit, HargaModalSatuan: p.modalUnit, Ongkir: p.ongkir, Total: p.total, MetodeBayar: p.payMethod }))), 'Riwayat_Pembelian');
-        XLSX.writeFile(wb, `${storePrefix}_Pembelian_${todayStr()}.xlsx`);
-      } else if (sectionName === 'stok') {
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.stock.map((s, i) => ({ No: i + 1, SKU: s.sku || formatSkuCode(s.category, i + 1), Barcode: s.barcode || '', NamaBarang: s.name, JenisBarang: s.category, Satuan: s.unit, HargaModal: s.modal, HargaJual: s.price, Stok: s.qty, NilaiStokModal: Number(s.modal || 0) * Number(s.qty || 0), TanggalUpdate: cleanDate(s.tanggal) }))), 'Daftar_Stok');
-        XLSX.writeFile(wb, `${storePrefix}_Stok_${todayStr()}.xlsx`);
-      } else if (sectionName === 'kas') {
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.cash.map(c => ({ Tanggal: cleanDate(c.date), Jenis: c.type, Dompet: c.wallet, Keterangan: c.desc, Nominal: c.amount }))), 'Buku_Kas');
-        XLSX.writeFile(wb, `${storePrefix}_BukuKas_${todayStr()}.xlsx`);
-      } else if (sectionName === 'hutang') {
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.debts.map(d => ({ Tanggal: cleanDate(d.date), Tipe: d.type, Nama: d.name, Keterangan: d.desc, Nominal: d.amount, Status: d.status }))), 'Hutang_Piutang');
-        XLSX.writeFile(wb, `${storePrefix}_HutangPiutang_${todayStr()}.xlsx`);
-      } else if (sectionName === 'rekap') {
-        const ym = document.getElementById('rekapMonthPicker')?.value || currentMonthStr();
-        const mSales = state.sales.filter(s => cleanDate(s.date).startsWith(ym));
-        const mCash = state.cash.filter(c => cleanDate(c.date).startsWith(ym));
-        const omzetFisik = mSales.filter(s => s.kind !== 'Jasa Digital').reduce((a, b) => a + Number(b.total || 0), 0);
-        const omzetDigital = mSales.filter(s => s.kind === 'Jasa Digital').reduce((a, b) => a + Number(b.total || 0), 0);
-        const laba = mSales.reduce((a, b) => a + Number(b.profit || 0), 0);
-        const keluar = mCash.filter(c => c.type === 'Keluar').reduce((a, b) => a + Number(b.amount || 0), 0);
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([
-          { Bulan: ym, OmzetFisik: omzetFisik, OmzetJasaDigital: omzetDigital, TotalOmzet: omzetFisik + omzetDigital, TotalLabaKotor: laba, PengeluaranKas: keluar, LabaBersihEstimasi: laba - keluar }
-        ]), 'Rekap_Bulanan');
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(mSales.map(s => ({ Tanggal: cleanDate(s.date), Jenis: s.kind, Rincian: s.summary, Qty: getSaleTotalQty(s), MetodeBayar: s.payMethod, Total: s.total, LabaKotor: s.profit }))), 'Detail_Penjualan');
-        XLSX.writeFile(wb, `${storePrefix}_Rekap_${ym}.xlsx`);
-      } else if (sectionName === 'pengaturan') {
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([
-          { NamaToko: state.store.name, Subjudul: state.store.sub, Alamat: state.store.addr, CatatanStruk: state.store.footer, KasTunai: state.wallets.tunai, QRIS: state.wallets.qris, SaldoAgenDigital: state.wallets.agen, Kategori: state.categories.join(', '), Satuan: state.units.join(', ') }
-        ]), 'Pengaturan_Dompet');
-        XLSX.writeFile(wb, `${storePrefix}_Pengaturan_${todayStr()}.xlsx`);
-      }
+      await saveWorkbookXlsx(wb, `${state.store.name.replace(/\s+/g,'_')}_${todayStr()}.xlsx`);
     }
 
     function importFromExcel(ev) {
@@ -5272,57 +5246,6 @@
           </div>
         `).join('');
       }
-    }
-
-    function exportCurrentMonthSalesExcel() {
-      if (typeof XLSX === 'undefined') {
-        alert('Fitur Export Excel membutuhkan library XLSX yang belum dimuat (offline). Gunakan fitur "Unduh Backup (.json)" di menu Pengaturan.');
-        return;
-      }
-      const curMonth = currentMonthStr();
-      const monthSales = state.sales.filter(s => cleanDate(s.date).startsWith(curMonth));
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(monthSales.map(s => ({
-        Tanggal: cleanDate(s.date),
-        Jam: s.time || '',
-        Jenis: s.kind,
-        Rincian: s.summary,
-        Qty: getSaleTotalQty(s),
-        MetodeBayar: s.payMethod,
-        Pelanggan: s.customer || '',
-        Dibayar: s.paidAmount !== undefined ? s.paidAmount : s.total,
-        Kembalian: s.changeAmount || 0,
-        Modal: s.modalTotal,
-        Omzet: s.total,
-        LabaKotor: s.profit,
-        Catatan: s.note || ''
-      }))), `Penjualan_${curMonth}`);
-      XLSX.writeFile(wb, `${state.store.name.replace(/\s+/g,'_')}_Penjualan_${curMonth}.xlsx`);
-    }
-
-    function exportAllHistoryExcel() {
-      if (typeof XLSX === 'undefined') {
-        alert('Fitur Export Excel membutuhkan library XLSX yang belum dimuat (offline). Gunakan fitur "Unduh Backup (.json)" di menu Pengaturan.');
-        return;
-      }
-      const filtered = getFilteredAllHistorySales().map(({ s }) => ({
-        Tanggal: cleanDate(s.date),
-        Jam: s.time || '',
-        Jenis: s.kind,
-        Rincian: s.summary,
-        Qty: getSaleTotalQty(s),
-        MetodeBayar: s.payMethod,
-        Pelanggan: s.customer || '',
-        Dibayar: s.paidAmount !== undefined ? s.paidAmount : s.total,
-        Kembalian: s.changeAmount || 0,
-        Modal: s.modalTotal,
-        TotalOmzet: s.total,
-        LabaKotor: s.profit,
-        Catatan: s.note || ''
-      }));
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(filtered), 'Riwayat_Semua_Transaksi');
-      XLSX.writeFile(wb, `${state.store.name.replace(/\s+/g,'_')}_Semua_Transaksi_${todayStr()}.xlsx`);
     }
 
     // FITUR FILTER PER TAB & RETUR PENJUALAN / PEMBELIAN
@@ -5971,24 +5894,10 @@
       renderCart();
     }
 
-    function syncHeaderStoreLogo() {
-      const headerLogo = document.getElementById('headerStoreLogo');
-      if (!headerLogo) return;
-      const customLogo = String(state?.printer?.logoDataUrl || '').trim();
-      if (customLogo) {
-        headerLogo.src = customLogo;
-        headerLogo.style.display = '';
-      } else {
-        headerLogo.src = './icon-512.png';
-        headerLogo.style.display = '';
-      }
-    }
-
     function renderAll() {
       document.getElementById('storeNameDisplay').textContent = state.store.name;
       document.getElementById('storeSubDisplay').textContent = state.store.sub;
       document.title = `${state.store.name} - Pembukuan Toko & Jasa Digital`;
-      syncHeaderStoreLogo();
 
       renderCategoryUI();
       renderUnitUI();
@@ -6432,7 +6341,6 @@
           receiptLogoRasterCache.key = '';
           receiptLogoRasterCache.bytes = null;
           saveLocal();
-          syncHeaderStoreLogo();
           refreshPrinterPreview();
         };
         img.src = e.target.result;
@@ -6445,7 +6353,6 @@
       receiptLogoRasterCache.key = '';
       receiptLogoRasterCache.bytes = null;
       saveLocal();
-      syncHeaderStoreLogo();
       refreshPrinterPreview();
     }
 
@@ -6589,21 +6496,20 @@ function doPost(e) {
       }
     }
 
-    function exportFullBackupJson() {
+    async function exportFullBackupJson() {
       const backupPayload = {
         app: 'Luculucu by Valan',
         exportedAt: new Date().toISOString(),
         state
       };
+      const fileName = `Backup_${state.store.name.replace(/\s+/g, '_')}_${todayStr()}.json`;
       const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Backup_${state.store.name.replace(/\s+/g, '_')}_${todayStr()}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      try {
+        const lokasi = await saveFileToFolder(blob, fileName, FOLDER_BACKUP);
+        alert('Backup tersimpan.\nLokasi: ' + lokasi + '\nNama file: ' + fileName + '\n\nUntuk memulihkan: tekan "Pulihkan Backup (.json)", lalu pilih file ini.');
+      } catch (err) {
+        alert('Gagal menyimpan backup: ' + (err.message || err));
+      }
     }
 
     function importFullBackupJson(ev) {
