@@ -28,6 +28,37 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Nomor versi otomatis
+        id: ver
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          APK_URL: https://github.com/${{ github.repository }}/releases/latest/download/Luculucu-POS.apk
+        run: |
+          APP_VERSION=$(grep -oP 'name="app-version" content="\K[^"]+' index.html | head -1)
+          if [ -z "$APP_VERSION" ]; then
+            echo "::error::Versi aplikasi tidak ditemukan di index.html."
+            exit 1
+          fi
+          BUILD_NO="${{ github.run_number }}"
+          BUILD_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
+          echo "build_no=$BUILD_NO" >> "$GITHUB_OUTPUT"
+          echo "build_time=$BUILD_TIME" >> "$GITHUB_OUTPUT"
+          APP_VERSION="$APP_VERSION" BUILD_NO="$BUILD_NO" BUILD_TIME="$BUILD_TIME" node -e '
+            const fs = require("fs");
+            const notes = String(process.env.COMMIT_MSG || "").split("\n").find(l => l.trim()) || "";
+            const info = {
+              version: process.env.APP_VERSION,
+              build: Number(process.env.BUILD_NO),
+              buildTime: process.env.BUILD_TIME,
+              buildTimeEpoch: Date.parse(process.env.BUILD_TIME),
+              notes: notes.trim(),
+              apkUrl: process.env.APK_URL
+            };
+            fs.writeFileSync("version.json", JSON.stringify(info, null, 2) + "\n");
+          '
+          cat version.json
+
       - name: Bangun Tailwind CSS dari index.html
         run: |
           npm ci
@@ -55,6 +86,19 @@ jobs:
             cp -r libs www/libs
           fi
 
+      - name: Tanam nomor build ke halaman APK
+        run: |
+          node -e '
+            const fs = require("fs");
+            let html = fs.readFileSync("www/index.html", "utf8");
+            html = html.replace(/(name="app-build" content=")[^"]*/, "$1" + process.env.BUILD_NO);
+            html = html.replace(/(name="app-build-time" content=")[^"]*/, "$1" + process.env.BUILD_TIME);
+            fs.writeFileSync("www/index.html", html);
+          '
+        env:
+          BUILD_NO: ${{ steps.ver.outputs.build_no }}
+          BUILD_TIME: ${{ steps.ver.outputs.build_time }}
+
       - name: Install Capacitor & Add Android Platform
         run: |
           if [ ! -d android ]; then
@@ -62,17 +106,35 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Pakai kunci tanda tangan tetap
+      - name: Siapkan kunci tanda tangan dari Secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          cat >> android/app/build.gradle <<'EOF'
+          set -e
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Secret KEYSTORE_BASE64 belum diisi. Buka Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          if [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Secret KEYSTORE_PASSWORD belum diisi."
+            exit 1
+          fi
+          ALIAS="${KEY_ALIAS:-luculucu}"
+          KPASS="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+          mkdir -p keystore
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > keystore/release.p12
+          cat >> android/app/build.gradle <<EOF
 
           android {
               signingConfigs {
                   rilis {
-                      storeFile file("../../keystore/luculucu-release.p12")
-                      storePassword "luculucu2026"
-                      keyAlias "luculucu"
-                      keyPassword "luculucu2026"
+                      storeFile file("../../keystore/release.p12")
+                      storePassword "${KEYSTORE_PASSWORD}"
+                      keyAlias "${ALIAS}"
+                      keyPassword "${KPASS}"
                       storeType "PKCS12"
                   }
               }
@@ -83,8 +145,8 @@ jobs:
               }
           }
           EOF
-          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
-          sed -i 's/versionName "1.0"/versionName "13.9.8"/' android/app/build.gradle
+          sed -i "s/versionCode 1$/versionCode ${{ steps.ver.outputs.build_no }}/" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"${{ steps.ver.outputs.app_version }}\"/" android/app/build.gradle
           grep -n 'versionCode\|versionName' android/app/build.gradle | head -5
 
       - name: Configure Android Permissions & App Icon
@@ -111,7 +173,7 @@ jobs:
             done
           fi
 
-      - name: Build Debug APK (with Auto Retry for Maven 429)
+      - name: Build APK Release (with Auto Retry for Maven 429)
         run: |
           cd android
           chmod +x gradlew
@@ -129,20 +191,21 @@ jobs:
         run: |
           ls -lh android/app/build/outputs/apk/release/app-release.apk
           cp android/app/build/outputs/apk/release/app-release.apk Luculucu-POS.apk
+          rm -f keystore/release.p12
 
-      - name: Simpan tailwind.css hasil build
+      - name: Simpan tailwind.css & version.json hasil build
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if git diff --quiet -- libs/tailwind.css; then
-            echo "tailwind.css sudah sesuai index.html";
+          if git diff --quiet -- libs/tailwind.css version.json; then
+            echo "tailwind.css & version.json sudah sesuai";
             exit 0;
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add libs/tailwind.css
-          git commit -m "chore: bangun ulang tailwind.css dari index.html"
+          git add libs/tailwind.css version.json
+          git commit -m "chore: perbarui tailwind.css & version.json (build ${{ steps.ver.outputs.build_no }})"
           git push
           curl -s -X POST -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" \
             https://api.github.com/repos/${{ github.repository }}/pages/builds || true
@@ -159,6 +222,8 @@ jobs:
           tag_name: apk-latest
           name: Luculucu POS - APK Terbaru
           body: |
-            APK terbaru Luculucu POS. Tekan tombol Update di aplikasi untuk mengunduh versi ini.
+            APK Luculucu POS versi ${{ steps.ver.outputs.app_version }}.
+            build: ${{ steps.ver.outputs.build_no }}
+            Tekan tombol Update di aplikasi untuk mengunduh versi ini.
           files: Luculucu-POS.apk
           make_latest: true

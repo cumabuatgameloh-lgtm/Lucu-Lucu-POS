@@ -4,11 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#4338ca" />
-  <meta name="app-version" content="13.9.8" />
+  <meta name="app-version" content="13.10.0" />
+  <meta name="app-build" content="0" />
+  <meta name="app-build-time" content="" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Luculucu by Valan - Pembukuan Toko & Jasa Digital (v13.9.8 APK Ready)</title>
+  <title>Luculucu by Valan - Pembukuan Toko & Jasa Digital (v13.10.0 APK Ready)</title>
   <!-- Tampilan (Tailwind) dan font dimuat dari file lokal agar rapi saat offline -->
   <link rel="stylesheet" href="./libs/tailwind.css" />
   <!-- Library lokal: dipakai lebih dulu agar aplikasi tetap jalan tanpa internet -->
@@ -281,11 +283,11 @@
             <label class="text-xs font-semibold text-slate-600 block mb-1">2. Nama Barang / Daftar Stok</label>
             <div class="relative flex items-center border rounded-xl bg-white overflow-hidden">
               <input type="text" id="buyItemName" placeholder="Ketik atau pilih nama barang..." class="px-3 py-2 text-sm bg-transparent w-full focus:outline-none" />
-              <div class="relative flex items-center border-l border-slate-200 bg-slate-50 hover:bg-slate-100 px-3 py-2 cursor-pointer shrink-0" title="Pilih dari daftar barang">
+              <button type="button" onclick="openItemPicker('buy')" class="flex items-center border-l border-slate-200 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 px-3 py-2 shrink-0" title="Pilih dari daftar barang bergambar">
                 <span class="text-xs font-semibold text-indigo-700 mr-1">Daftar</span>
                 <span class="text-[10px] text-slate-500">▼</span>
-                <select id="buyItemSelect" onchange="onSelectBuyItem()" aria-label="Pilih Barang Stok" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"></select>
-              </div>
+              </button>
+              <select id="buyItemSelect" aria-hidden="true" tabindex="-1" class="hidden"></select>
             </div>
             <div class="mt-2 flex items-center gap-2.5 bg-slate-50 border border-dashed border-slate-300 rounded-xl p-2">
               <img id="buyItemImagePreview" src="" alt="Preview Barang" class="hidden w-12 h-12 rounded-lg object-cover border border-slate-200 bg-white shrink-0" />
@@ -297,11 +299,6 @@
                     <span>📷</span>
                     <span>Kamera</span>
                   </button>
-                  <label class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer transition">
-                    <span>📸</span>
-                    <span>Foto Langsung</span>
-                    <input type="file" id="buyItemCameraFile" accept="image/*" capture="environment" onchange="handleItemImageUpload(event, 'buy')" class="hidden" />
-                  </label>
                   <label class="inline-flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer transition">
                     <span>🖼️</span>
                     <span>Galeri</span>
@@ -457,8 +454,14 @@
             <p id="stockBarcodeDupWarn" class="hidden text-[11px] text-amber-700 font-semibold mt-1"></p>
           </div>
           <div class="md:col-span-2 space-y-2">
-            <input type="text" id="itemName" list="stockItemNameSuggestions" placeholder="Nama Barang (ketik untuk saran dari Pembelian)" oninput="onStockNameSuggestionSelect(this.value)" onchange="onStockNameSuggestionSelect(this.value)" class="border rounded-xl px-3 py-2 text-sm w-full" />
-            <datalist id="stockItemNameSuggestions"></datalist>
+            <div class="flex items-center border rounded-xl bg-white overflow-hidden">
+              <input type="text" id="itemName" list="stockItemNameSuggestions" placeholder="Nama Barang (ketik untuk saran dari Pembelian)" oninput="onStockNameSuggestionSelect(this.value)" onchange="onStockNameSuggestionSelect(this.value)" class="px-3 py-2 text-sm bg-transparent w-full focus:outline-none" />
+              <datalist id="stockItemNameSuggestions"></datalist>
+              <button type="button" onclick="openItemPicker('stock')" class="flex items-center border-l border-slate-200 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 px-2.5 py-2 shrink-0" title="Pilih dari daftar barang bergambar">
+                <span class="text-xs font-semibold text-indigo-700 mr-1">Daftar</span>
+                <span class="text-[10px] text-slate-500">▼</span>
+              </button>
+            </div>
             <div class="flex items-center gap-2.5 bg-slate-50 border border-dashed border-slate-300 rounded-xl p-2">
               <img id="stockItemImagePreview" src="" alt="Preview Barang" class="hidden w-12 h-12 rounded-lg object-cover border border-slate-200 bg-white shrink-0" />
               <div id="stockItemImagePlaceholder" class="w-12 h-12 rounded-lg border border-slate-200 bg-white flex items-center justify-center text-[10px] font-bold text-slate-400 shrink-0">NO IMG</div>
@@ -469,11 +472,6 @@
                     <span>📷</span>
                     <span>Kamera</span>
                   </button>
-                  <label class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer transition">
-                    <span>📸</span>
-                    <span>Foto Langsung</span>
-                    <input type="file" id="stockItemCameraFile" accept="image/*" capture="environment" onchange="handleItemImageUpload(event, 'stock')" class="hidden" />
-                  </label>
                   <label class="inline-flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer transition">
                     <span>🖼️</span>
                     <span>Galeri</span>
@@ -820,21 +818,15 @@
       <div id="formPenjualanFisik" class="space-y-3">
         <div>
           <label class="text-xs font-bold text-slate-600 block mb-1">1. Nama Barang</label>
-          <div class="relative flex items-center border-2 border-indigo-200 focus-within:border-indigo-600 rounded-xl bg-white overflow-hidden">
-            <input type="text" id="saleItemNameInput" list="saleItemNameSuggestions" placeholder="Ketik atau pilih nama barang..." oninput="onSaleNameSuggestionInput(this.value); renderSaleVisualPicker();" onchange="onSaleNameSuggestionInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault(); addItemToCart();}" class="px-3 py-2.5 text-sm bg-transparent w-full font-medium focus:outline-none" />
+          <div class="flex items-center border-2 border-indigo-200 focus-within:border-indigo-600 rounded-xl bg-white overflow-hidden">
+            <img id="saleItemThumb" src="" alt="Gambar barang" class="hidden w-9 h-9 ml-2 rounded-lg object-cover border border-slate-200 bg-white shrink-0" />
+            <input type="text" id="saleItemNameInput" list="saleItemNameSuggestions" placeholder="Ketik atau pilih nama barang..." oninput="onSaleNameSuggestionInput(this.value); updateSaleItemThumb();" onchange="onSaleNameSuggestionInput(this.value); updateSaleItemThumb();" onkeydown="if(event.key==='Enter'){event.preventDefault(); addItemToCart();}" class="px-3 py-2.5 text-sm bg-transparent w-full font-medium focus:outline-none" />
             <datalist id="saleItemNameSuggestions"></datalist>
-            <div class="relative flex items-center border-l border-slate-200 bg-slate-50 hover:bg-slate-100 px-3 py-2.5 cursor-pointer shrink-0" title="Pilih dari daftar barang">
+            <button type="button" onclick="openItemPicker('sale')" class="flex items-center border-l border-slate-200 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 px-3 py-2.5 shrink-0" title="Pilih dari daftar barang bergambar">
               <span class="text-xs font-semibold text-indigo-700 mr-1">Daftar</span>
               <span class="text-[10px] text-slate-500">▼</span>
-              <select id="saleItemSelect" onchange="onSaleItemSelectChange()" aria-label="Pilih Nama Barang" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"></select>
-            </div>
-          </div>
-          <div class="mt-2">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <span class="text-[11px] font-bold text-slate-600">Daftar Barang Bergambar (Klik untuk pilih)</span>
-              <button type="button" onclick="toggleVisualItemPicker()" id="toggleVisualPickerBtn" class="text-[11px] font-semibold text-indigo-600 hover:underline">Tampilkan / Sembunyikan</button>
-            </div>
-            <div id="saleVisualItemGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 max-h-56 overflow-y-auto p-2 bg-slate-50/90 border border-slate-200 rounded-xl"></div>
+            </button>
+            <select id="saleItemSelect" aria-hidden="true" tabindex="-1" class="hidden"></select>
           </div>
         </div>
 
@@ -1259,6 +1251,19 @@
     </div>
   </div>
 
+  <!-- Modal Pilih Barang Bergambar (dipakai kasir, pembelian & stok) -->
+  <div id="itemPickerModal" class="fixed inset-0 bg-black/60 backdrop-blur-[1px] hidden items-end md:items-center justify-center p-0 md:p-4 z-50 overflow-y-auto">
+    <div class="bg-white rounded-t-3xl md:rounded-2xl p-4 md:p-5 max-w-md w-full space-y-3 shadow-2xl max-h-[90vh] flex flex-col mobile-bottom-sheet">
+      <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto -mt-1 mb-1 md:hidden"></div>
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm">Pilih Barang</h3>
+        <button type="button" onclick="closeItemPicker()" class="text-xs text-slate-500">Tutup</button>
+      </div>
+      <input type="text" id="itemPickerSearch" oninput="renderItemPicker()" placeholder="Cari nama atau barcode barang..." class="border rounded-xl px-3 py-2 text-sm w-full shrink-0" />
+      <div id="itemPickerList" class="space-y-1.5 overflow-y-auto flex-1 min-h-[120px] pr-0.5"></div>
+    </div>
+  </div>
+
   <!-- Modal Struk -->
   <div id="receiptModal" class="fixed inset-0 bg-black/60 backdrop-blur-[1px] hidden items-end md:items-center justify-center p-0 md:p-4 z-50 overflow-y-auto">
     <div class="bg-white rounded-t-3xl md:rounded-2xl p-4 md:p-5 max-w-sm w-full space-y-3 shadow-2xl max-h-[94vh] overflow-y-auto mobile-bottom-sheet">
@@ -1269,11 +1274,10 @@
       </div>
       <div id="printArea" class="text-xs font-mono space-y-1 border p-3 rounded-xl bg-slate-50"></div>
       <p id="btPrintStatus" class="text-[11px] text-slate-500 no-print"></p>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 no-print">
-        <button type="button" onclick="window.print()" class="px-2 py-2.5 rounded-xl text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Cetak / PDF</button>
-        <button type="button" onclick="printDirectBluetooth()" class="px-2 py-2.5 rounded-xl text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Bluetooth</button>
-        <button type="button" onclick="shareOrCopyReceipt()" class="px-2 py-2.5 rounded-xl text-xs bg-amber-600 hover:bg-amber-700 text-white font-semibold">Share</button>
-        <button type="button" onclick="downloadReceiptJpg()" class="px-2 py-2.5 rounded-xl text-xs bg-teal-600 hover:bg-teal-700 text-white font-semibold">Unduh JPG</button>
+      <div class="grid grid-cols-3 gap-2 no-print">
+        <button type="button" onclick="printReceiptThermal()" title="Kirim struk ke printer thermal" class="px-2 py-2.5 rounded-xl text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Print</button>
+        <button type="button" onclick="printReceiptDialog()" title="Cetak lewat dialog cetak / simpan PDF" class="px-2 py-2.5 rounded-xl text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Cetak</button>
+        <button type="button" onclick="downloadReceiptJpg()" title="Simpan struk sebagai gambar" class="px-2 py-2.5 rounded-xl text-xs bg-teal-600 hover:bg-teal-700 text-white font-semibold">Unduh JPG</button>
       </div>
     </div>
   </div>
@@ -2723,6 +2727,7 @@
       document.getElementById('saleQty').value = 1;
       const nameInp = document.getElementById('saleItemNameInput');
       if (nameInp) nameInp.value = '';
+      updateSaleItemThumb();
       renderCart();
     }
 
@@ -4107,6 +4112,75 @@
       });
     }
 
+    function buildReceiptEscPosBytes(sale) {
+      const enc = new TextEncoder();
+      const body = enc.encode(buildReceiptPlainText(sale));
+      const init = new Uint8Array([0x1B, 0x40, 0x1B, 0x61, 0x00]);
+      const feed = new Uint8Array([0x0A, 0x0A, 0x0A, 0x0A]);
+      const out = new Uint8Array(init.length + body.length + feed.length);
+      out.set(init, 0);
+      out.set(body, init.length);
+      out.set(feed, init.length + body.length);
+      return out;
+    }
+
+    function bytesToBase64(bytes) {
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    async function printReceiptThermal() {
+      if (!activeReceiptSale) return;
+      const statusEl = document.getElementById('btPrintStatus');
+      if (statusEl) {
+        statusEl.className = 'text-[11px] text-slate-500 no-print';
+        statusEl.textContent = 'Menyiapkan struk untuk printer thermal...';
+      }
+      if (isNativeApp()) {
+        const b64 = bytesToBase64(buildReceiptEscPosBytes(activeReceiptSale));
+        try {
+          const launcher = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.AppLauncher : null;
+          if (!launcher) throw new Error('Plugin App Launcher tidak tersedia di APK ini.');
+          await launcher.openUrl({ url: 'rawbt:base64,' + b64 });
+          if (statusEl) statusEl.textContent = 'Struk dikirim ke RawBT. Jika printer belum mencetak, pasangkan printer thermal di aplikasi RawBT.';
+        } catch (err) {
+          if (statusEl) {
+            statusEl.className = 'text-[11px] text-amber-700 no-print';
+            statusEl.textContent = 'RawBT belum terpasang atau belum bisa dibuka. Pasang aplikasi RawBT (gratis), hubungkan printer thermal di RawBT, lalu tekan Print lagi.';
+          }
+        }
+        return;
+      }
+      if (navigator.bluetooth && typeof navigator.bluetooth.requestDevice === 'function') {
+        await printDirectBluetooth();
+        return;
+      }
+      if (statusEl) {
+        statusEl.className = 'text-[11px] text-amber-700 no-print';
+        statusEl.textContent = 'Printer thermal langsung butuh aplikasi RawBT di Android atau Chrome yang mendukung Bluetooth. Untuk PC, pakai tombol Cetak.';
+      }
+    }
+
+    function printReceiptDialog() {
+      const statusEl = document.getElementById('btPrintStatus');
+      if (statusEl) {
+        statusEl.className = 'text-[11px] text-slate-500 no-print';
+        statusEl.textContent = 'Membuka dialog cetak...';
+      }
+      try {
+        window.print();
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Dialog cetak tidak didukung perangkat ini.';
+        return;
+      }
+      if (statusEl) {
+        statusEl.textContent = isNativeApp()
+          ? 'Jika dialog cetak tidak muncul, gunakan tombol Print (printer thermal lewat RawBT).'
+          : 'Pilih printer atau Simpan sebagai PDF di dialog cetak.';
+      }
+    }
+
     async function downloadReceiptJpg() {
       if (!activeReceiptSale) return;
       const blob = await renderReceiptToJpgBlob(activeReceiptSale);
@@ -5140,10 +5214,84 @@
       return `<div class="${sizeClass} rounded-lg border border-slate-200 bg-indigo-50 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0">${initial}</div>`;
     }
 
-    function toggleVisualItemPicker() {
-      const grid = document.getElementById('saleVisualItemGrid');
-      if (!grid) return;
-      grid.classList.toggle('hidden');
+    // DAFTAR BARANG BERGAMBAR (dipakai kasir, pembelian, dan stok)
+    let itemPickerContext = 'sale';
+
+    function openItemPicker(context) {
+      itemPickerContext = context === 'buy' ? 'buy' : (context === 'stock' ? 'stock' : 'sale');
+      const modal = document.getElementById('itemPickerModal');
+      const searchInp = document.getElementById('itemPickerSearch');
+      if (!modal) return;
+      if (searchInp) searchInp.value = '';
+      renderItemPicker();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (searchInp) searchInp.focus();
+    }
+
+    function closeItemPicker() {
+      const modal = document.getElementById('itemPickerModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderItemPicker() {
+      const list = document.getElementById('itemPickerList');
+      if (!list) return;
+      const q = String(document.getElementById('itemPickerSearch')?.value || '').trim().toLowerCase();
+      const items = state.stock.filter(s => !q || String(s.name || '').toLowerCase().includes(q) || String(s.barcode || '').toLowerCase().includes(q));
+      if (!items.length) {
+        list.innerHTML = `<div class="text-center text-xs text-slate-400 py-6">Belum ada barang yang cocok.</div>`;
+        return;
+      }
+      list.innerHTML = items.map(s => {
+        const isOut = Number(s.qty || 0) <= 0;
+        return `
+          <button type="button" onclick="pickItemFromPicker('${s.id}')" class="w-full flex items-center gap-2.5 p-2 rounded-xl border ${isOut ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40'} transition text-left">
+            ${renderItemThumbHtml(s, 'w-12 h-12')}
+            <span class="min-w-0 flex-1">
+              <span class="block text-xs font-bold text-slate-800 truncate">${escapeHtml(s.name)}</span>
+              <span class="block text-[11px] text-slate-500 truncate">${escapeHtml(s.category || '-')} • ${escapeHtml(s.unit || 'pcs')} • Stok ${Number(s.qty || 0)}</span>
+            </span>
+            <span class="text-xs font-bold ${isOut ? 'text-rose-600' : 'text-emerald-700'} whitespace-nowrap">${rp(s.price)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function pickItemFromPicker(stockId) {
+      const found = state.stock.find(s => String(s.id) === String(stockId));
+      if (!found) return;
+      const context = itemPickerContext;
+      closeItemPicker();
+      if (context === 'buy') {
+        const sel = document.getElementById('buyItemSelect');
+        if (sel) sel.value = found.id;
+        onSelectBuyItem();
+        return;
+      }
+      if (context === 'stock') {
+        const idx = state.stock.findIndex(s => String(s.id) === String(found.id));
+        if (idx >= 0) editStockItem(idx);
+        return;
+      }
+      pickStockItemForSale(found.id);
+    }
+
+    function updateSaleItemThumb() {
+      const img = document.getElementById('saleItemThumb');
+      if (!img) return;
+      const typed = String(document.getElementById('saleItemNameInput')?.value || '').trim().toLowerCase();
+      const found = typed ? state.stock.find(s => String(s.name || '').trim().toLowerCase() === typed) : null;
+      const src = String((found && found.image) || '').trim();
+      if (src) {
+        img.src = src;
+        img.classList.remove('hidden');
+      } else {
+        img.removeAttribute('src');
+        img.classList.add('hidden');
+      }
     }
 
     function pickStockItemForSale(stockId) {
@@ -5153,28 +5301,8 @@
       if (sel) sel.value = found.id;
       const nameInp = document.getElementById('saleItemNameInput');
       if (nameInp) nameInp.value = found.name || '';
+      updateSaleItemThumb();
       addItemToCart();
-    }
-
-    function renderSaleVisualPicker() {
-      const grid = document.getElementById('saleVisualItemGrid');
-      if (!grid) return;
-      const q = String(document.getElementById('saleItemNameInput')?.value || '').trim().toLowerCase();
-      const list = state.stock.filter(s => !q || String(s.name || '').toLowerCase().includes(q) || String(s.barcode || '').toLowerCase().includes(q));
-      if (!list.length) {
-        grid.innerHTML = `<div class="col-span-full text-center text-xs text-slate-400 py-3">Belum ada barang yang cocok.</div>`;
-        return;
-      }
-      grid.innerHTML = list.map(s => {
-        const isOut = Number(s.qty || 0) <= 0;
-        return `
-          <button type="button" onclick="pickStockItemForSale('${s.id}')" class="flex flex-col items-center text-center p-2 rounded-xl border ${isOut ? 'border-rose-200 bg-rose-50/50 opacity-70' : 'border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40'} transition gap-1.5">
-            ${renderItemThumbHtml(s, 'w-12 h-12')}
-            <span class="text-[11px] font-bold text-slate-800 line-clamp-2 leading-tight w-full">${escapeHtml(s.name)}</span>
-            <span class="text-[10px] font-semibold ${isOut ? 'text-rose-600' : 'text-emerald-700'}">${rp(s.price)} • ${s.qty}</span>
-          </button>
-        `;
-      }).join('');
     }
 
     function syncHeaderStoreLogo() {
@@ -5200,7 +5328,6 @@
       renderUnitUI();
       renderSaleNameSuggestions();
       renderStockNameSuggestions();
-      renderSaleVisualPicker();
 
       document.getElementById('cardKasTunai').textContent = rp(state.wallets.tunai);
       document.getElementById('cardQris').textContent = rp(state.wallets.qris);
@@ -5826,8 +5953,62 @@ function doPost(e) {
 
     // ==== PEMBARUAN APLIKASI (1x KLIK) ====
     const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '0';
+    const APP_BUILD = (document.querySelector('meta[name="app-build"]') || {}).content || '';
+    const APP_BUILD_TIME = (document.querySelector('meta[name="app-build-time"]') || {}).content || '';
     const UPDATE_INFO_URL = 'https://cumabuatgameloh-lgtm.github.io/Lucu-Lucu-POS/version.json';
+    const RELEASE_API_URL = 'https://api.github.com/repos/cumabuatgameloh-lgtm/Lucu-Lucu-POS/releases/latest';
     const APK_DOWNLOAD_URL = 'https://github.com/cumabuatgameloh-lgtm/Lucu-Lucu-POS/releases/latest/download/Luculucu-POS.apk';
+
+    function versionLabel() {
+      return APP_BUILD && APP_BUILD !== '0' ? APP_VERSION + ' build ' + APP_BUILD : APP_VERSION;
+    }
+
+    async function fetchLatestUpdate() {
+      const info = { version: '', build: 0, releaseBuild: 0, buildTime: '', releaseTime: '', notes: '', apkUrl: APK_DOWNLOAD_URL };
+      try {
+        const res = await fetch(UPDATE_INFO_URL + '?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const j = await res.json();
+          info.version = String(j.version || '').trim();
+          info.build = Number(j.build || 0);
+          info.buildTime = String(j.buildTime || '').trim();
+          info.notes = j.notes ? String(j.notes) : '';
+          if (j.apkUrl) info.apkUrl = String(j.apkUrl);
+        }
+      } catch (e) {}
+      try {
+        const res2 = await fetch(RELEASE_API_URL + '?t=' + Date.now(), { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } });
+        if (res2.ok) {
+          const rel = await res2.json();
+          const assets = Array.isArray(rel.assets) ? rel.assets : [];
+          const apk = assets.find(a => /\.apk$/i.test(String(a.name || ''))) || assets[0];
+          if (apk) {
+            if (apk.browser_download_url) info.apkUrl = String(apk.browser_download_url);
+            info.releaseTime = String(apk.updated_at || rel.published_at || '').trim();
+          }
+          if (!info.notes && rel.body) info.notes = String(rel.body);
+          const buildMatch = String(rel.body || '').match(/build[:\s]+(\d+)/i);
+          if (buildMatch) info.releaseBuild = Number(buildMatch[1]);
+        }
+      } catch (e) {}
+      return info;
+    }
+
+    function isUpdateAvailable(info, native) {
+      if (native && APP_BUILD) {
+        const myBuild = Number(APP_BUILD) || 0;
+        if (info.releaseBuild > 0) return info.releaseBuild > myBuild;
+        if (info.build > 0) return info.build > myBuild;
+      }
+      if (native && APP_BUILD_TIME && info.releaseTime) {
+        const appTime = Date.parse(APP_BUILD_TIME);
+        const relTime = Date.parse(info.releaseTime);
+        // Beri jeda 30 menit: APK baru selalu terbit beberapa menit setelah build.
+        if (!isNaN(appTime) && !isNaN(relTime)) return relTime > appTime + 30 * 60 * 1000;
+      }
+      if (info.version) return compareAppVersion(info.version, APP_VERSION) > 0;
+      return false;
+    }
 
     function isNativeApp() {
       return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
@@ -5875,24 +6056,23 @@ function doPost(e) {
       }
       try {
         setUpdateStatus('Status Sinkronisasi: Mengecek versi pembaruan aplikasi...');
-        const res = await fetch(UPDATE_INFO_URL + '?t=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) throw new Error('Server update tidak merespons (' + res.status + ').');
-        const info = await res.json();
-        const latest = String(info.version || '').trim();
-        if (!latest) throw new Error('File versi tidak valid.');
+        const info = await fetchLatestUpdate();
+        const native = isNativeApp();
+        const latest = info.version || (info.build ? String(info.build) : '');
+        if (!latest && !info.releaseTime) throw new Error('Server update tidak merespons.');
 
-        if (compareAppVersion(latest, APP_VERSION) <= 0) {
-          setUpdateStatus('Status Sinkronisasi: Aplikasi sudah versi terbaru (' + APP_VERSION + ').');
-          if (manualTrigger) alert('Aplikasi sudah memakai versi terbaru (' + APP_VERSION + ').');
+        if (!isUpdateAvailable(info, native)) {
+          setUpdateStatus('Status Sinkronisasi: Aplikasi sudah versi terbaru (' + versionLabel() + ').');
+          if (manualTrigger) alert('Aplikasi sudah memakai versi terbaru (' + versionLabel() + ').');
           return;
         }
 
         const notes = info.notes ? ('\n\nCatatan: ' + info.notes) : '';
 
-        if (isNativeApp()) {
+        if (native) {
           // APK tidak bisa menimpa dirinya sendiri; unduh APK baru lalu pasang.
           const apkUrl = info.apkUrl || APK_DOWNLOAD_URL;
-          const lanjut = confirm('Versi baru ' + latest + ' tersedia (versi terpasang: ' + APP_VERSION + ').' + notes +
+          const lanjut = confirm('Versi baru ' + latest + ' tersedia (versi terpasang: ' + versionLabel() + ').' + notes +
             '\n\nAPK baru akan diunduh. Setelah unduhan selesai, buka file itu untuk memasang pembaruan. Data transaksi tetap aman bila Anda sudah sinkron ke Google Sheets.');
           if (!lanjut) return;
           setUpdateStatus('Status Sinkronisasi: Membuka unduhan APK versi ' + latest + '...');
@@ -5903,7 +6083,7 @@ function doPost(e) {
         }
 
         // Versi web/PWA: bersihkan cache lama lalu muat ulang dari server.
-        const lanjut = !manualTrigger || confirm('Versi baru ' + latest + ' tersedia (versi terpasang: ' + APP_VERSION + ').' + notes +
+        const lanjut = !manualTrigger || confirm('Versi baru ' + latest + ' tersedia (versi terpasang: ' + versionLabel() + ').' + notes +
           '\n\nPerbarui sekarang? Data transaksi & stok tetap aman tersimpan.');
         if (!lanjut) return;
         saveLocal(localStorage.getItem(PENDING_SYNC_KEY) === '1');

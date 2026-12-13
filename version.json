@@ -1,5 +1,8 @@
 {
-  "version": "13.9.8",
-  "notes": "Tailwind dibangun otomatis. APK memakai kunci tanda tangan tetap.",
+  "version": "13.10.0",
+  "build": 0,
+  "buildTime": "",
+  "buildTimeEpoch": 0,
+  "notes": "Daftar barang bergambar, 3 tombol struk, cetak thermal, versi otomatis.",
   "apkUrl": "https://github.com/cumabuatgameloh-lgtm/Lucu-Lucu-POS/releases/latest/download/Luculucu-POS.apk"
 }
