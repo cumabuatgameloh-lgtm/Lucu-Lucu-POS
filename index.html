@@ -13,26 +13,30 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com" onerror="document.documentElement.classList.add('offline-no-tailwind')"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js" onerror="window.__chartJsFailed=true"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" onerror="window.__xlsxFailed=true"></script>
-  <script src="https://unpkg.com/html5-qrcode" onerror="window.__qrLibFailed=true"></script>
+  <!-- Library lokal: dipakai lebih dulu agar aplikasi tetap jalan tanpa internet -->
+  <script src="./libs/chart.min.js"></script>
+  <script src="./libs/xlsx.full.min.js"></script>
+  <script src="./libs/html5-qrcode.min.js"></script>
   <script>
-    // Loader fallback lokal otomatis jika APK/WebView berjalan offline atau CDN diblokir
-    window.addEventListener('DOMContentLoaded', function () {
-      const localFallbacks = [
-        { check: () => typeof Chart === 'undefined', src: './libs/chart.min.js' },
-        { check: () => typeof XLSX === 'undefined', src: './libs/xlsx.full.min.js' },
-        { check: () => typeof Html5Qrcode === 'undefined', src: './libs/html5-qrcode.min.js' }
+    // Cadangan CDN: hanya dipakai bila file lokal di ./libs tidak termuat.
+    (function () {
+      const cdnFallbacks = [
+        { isReady: () => typeof Chart !== 'undefined', src: 'https://cdn.jsdelivr.net/npm/chart.js' },
+        { isReady: () => typeof XLSX !== 'undefined', src: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js' },
+        { isReady: () => typeof Html5Qrcode !== 'undefined', src: 'https://unpkg.com/html5-qrcode' }
       ];
-      localFallbacks.forEach(item => {
-        if (item.check()) {
-          const s = document.createElement('script');
-          s.src = item.src;
-          s.onerror = () => {};
-          document.head.appendChild(s);
-        }
+      cdnFallbacks.forEach(item => {
+        if (item.isReady()) return;
+        const s = document.createElement('script');
+        s.src = item.src;
+        s.onload = () => {
+          // Chart bisa selesai dimuat setelah layar awal tampil; gambar ulang grafiknya.
+          try { if (typeof renderChart === 'function') renderChart(); } catch (e) {}
+        };
+        s.onerror = () => {};
+        document.head.appendChild(s);
       });
-    });
+    })();
   </script>
   <style id="offlineFallbackStyle">
     /* Fallback dasar mandiri jika Tailwind CDN tidak termuat saat offline */

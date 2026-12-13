@@ -1,5 +1,14 @@
-const CACHE_NAME = 'luculucu-pos-v1';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'luculucu-pos-v2';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './libs/chart.min.js',
+  './libs/xlsx.full.min.js',
+  './libs/html5-qrcode.min.js'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
