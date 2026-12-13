@@ -95,7 +95,7 @@
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 md:gap-2.5 flex-wrap">
             <h1 id="storeNameDisplay" class="text-lg sm:text-xl md:text-2xl font-extrabold text-indigo-700 tracking-tight truncate">Luculucu by Valan</h1>
-            <span id="networkStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] md:text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 md:px-2.5 md:py-1 rounded-full font-semibold">
+            <span id="networkStatusBadge" class="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap text-[11px] md:text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 md:px-2.5 md:py-1 rounded-full font-semibold">
               <span id="networkStatusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
               <span id="networkStatusLabel">Online</span>
             </span>
@@ -106,13 +106,13 @@
 
         <div class="flex flex-col items-end gap-2 shrink-0">
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="checkAndApplyOneClickUpdate(true)" title="Cek & Terapkan Update (1x Klik)" class="inline-flex items-center gap-1 bg-sky-50 hover:bg-sky-100 active:scale-95 text-sky-700 border border-sky-200 px-2.5 py-2 rounded-xl text-xs font-bold transition">
+            <button type="button" onclick="checkAndApplyOneClickUpdate(true)" title="Cek & Terapkan Update (1x Klik)" aria-label="Cek dan terapkan update" class="inline-flex items-center gap-1 bg-sky-50 hover:bg-sky-100 active:scale-95 text-sky-700 border border-sky-200 px-2.5 py-2 rounded-xl text-xs font-bold transition">
               <span>↻</span>
-              <span>Update</span>
+              <span class="hidden sm:inline">Update</span>
             </button>
-            <button type="button" onclick="syncPushToSheets(true)" title="Kirim ke Google Sheets" class="md:hidden inline-flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 border border-indigo-200 px-2.5 py-2 rounded-xl text-xs font-bold transition">
+            <button type="button" onclick="syncPushToSheets(true)" title="Kirim ke Google Sheets" aria-label="Kirim ke Google Sheets" class="md:hidden inline-flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 border border-indigo-200 px-2.5 py-2 rounded-xl text-xs font-bold transition">
               <span>☁️</span>
-              <span>Sync</span>
+              <span class="hidden sm:inline">Sync</span>
             </button>
             <button type="button" id="mobileToolsToggleBtn" onclick="toggleHeaderTools()" title="Menu Cloud & Excel" aria-label="Menu Cloud dan Excel" class="md:hidden inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 px-2.5 py-2 rounded-xl text-xs font-bold transition">
               <span>⋮</span>
@@ -1493,15 +1493,15 @@
 
       if (!badge || !dot || !label) return;
       if (!isOnline) {
-        badge.className = 'inline-flex items-center gap-1.5 text-xs bg-amber-50 text-amber-800 border border-amber-300 px-2.5 py-1 rounded-full font-semibold';
+        badge.className = 'inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap text-xs bg-amber-50 text-amber-800 border border-amber-300 px-2.5 py-1 rounded-full font-semibold';
         dot.className = 'w-2 h-2 rounded-full bg-amber-500';
         label.textContent = hasPending ? 'Offline • Antrean Sync' : 'Offline • Tersimpan Lokal';
       } else if (hasPending) {
-        badge.className = 'inline-flex items-center gap-1.5 text-xs bg-sky-50 text-sky-800 border border-sky-200 px-2.5 py-1 rounded-full font-semibold';
+        badge.className = 'inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap text-xs bg-sky-50 text-sky-800 border border-sky-200 px-2.5 py-1 rounded-full font-semibold';
         dot.className = 'w-2 h-2 rounded-full bg-sky-500';
         label.textContent = 'Online • Menunggu Sync';
       } else {
-        badge.className = 'inline-flex items-center gap-1.5 text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full font-semibold';
+        badge.className = 'inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full font-semibold';
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
         label.textContent = 'Online • Tersinkron';
       }
@@ -3103,7 +3103,9 @@
       if (s.kind !== 'Jasa Digital' && Array.isArray(s.items)) {
         s.items.forEach(item => {
           const stItem = findStockItemForTransaction(item);
-          if (stItem) stItem.qty = Number(stItem.qty || 0) + Number(item.qty || 0);
+          // Barang yang sudah diretur tidak boleh dikembalikan dua kali ke stok.
+          const qtyToRestore = Math.max(0, Number(item.qty || 0) - Number(item.returnedQty || 0));
+          if (stItem && qtyToRestore > 0) stItem.qty = Number(stItem.qty || 0) + qtyToRestore;
         });
       }
 
@@ -3850,6 +3852,23 @@
       return method || 'Kas';
     }
 
+    // Sisa uang yang belum dibayar pelanggan (hanya untuk transaksi Kasbon).
+    function receiptRemainingDebt(sale) {
+      if (!sale) return 0;
+      let sisa = 0;
+      if (sale.payMethod === 'Kasbon (Piutang)') {
+        sisa = Math.max(0, Number(sale.total || 0) - Number(sale.paidAmount || 0));
+      }
+      if (sisa <= 0) {
+        const linkedDebt = state.debts.find(d =>
+          (sale.debtId && String(d.id) === String(sale.debtId)) ||
+          (sale.id && String(d.saleId) === String(sale.id))
+        );
+        if (linkedDebt && linkedDebt.status !== 'Lunas') sisa = Number(linkedDebt.amount || 0);
+      }
+      return Math.max(0, sisa);
+    }
+
     function buildReceiptPlainText(sale) {
       const paper = (state.printer && state.printer.paperSize) || '58mm';
       const tpl = (state.printer && state.printer.template) || 'standar';
@@ -3895,7 +3914,9 @@
       out.push(lrLine('TOTAL', rp(sale.total)));
       if (tpl !== 'ringkas' && sale.paidAmount !== undefined && sale.paidAmount !== null) {
         out.push(lrLine('BAYAR', rp(sale.paidAmount)));
-        out.push(lrLine('KEMBALIAN', rp(sale.changeAmount || 0)));
+        const sisaKasbon = receiptRemainingDebt(sale);
+        if (sisaKasbon > 0) out.push(lrLine('SISA KASBON', rp(sisaKasbon)));
+        else out.push(lrLine('KEMBALIAN', rp(sale.changeAmount || 0)));
       }
       if (sale.note && tpl !== 'ringkas') out.push(`Catatan: ${sale.note}`);
       out.push(line);
@@ -4025,11 +4046,19 @@
             y += drawH + 14;
           }
 
-          const drawAlignedText = (txt, align, font, yPos) => {
+          const fitText = (txt, maxWidth) => {
+            let s = String(txt || '');
+            if (ctx.measureText(s).width <= maxWidth) return s;
+            while (s.length > 1 && ctx.measureText(s + '...').width > maxWidth) s = s.slice(0, -1);
+            return s + '...';
+          };
+          const drawAlignedText = (txt, align, font, yPos, maxWidthOverride) => {
             ctx.font = font;
             ctx.textAlign = align;
             const xPos = align === 'left' ? pad : (align === 'right' ? canvasWidth - pad : canvasWidth / 2);
-            ctx.fillText(String(txt || ''), xPos, yPos);
+            const maxW = maxWidthOverride || (canvasWidth - pad * 2);
+            const safeText = align === 'right' ? String(txt || '') : fitText(txt, maxW);
+            ctx.fillText(safeText, xPos, yPos);
           };
 
           const drawDashed = (yPos) => {
@@ -4062,7 +4091,7 @@
 
           items.forEach(i => {
             if (tpl === 'ringkas') {
-              drawAlignedText(`${i.name} x${i.qty}`, 'left', '14px monospace', y);
+              drawAlignedText(`${i.name} x${i.qty}`, 'left', '14px monospace', y, canvasWidth - pad * 2 - 120);
               drawAlignedText(rp(i.qty * i.price), 'right', 'bold 14px monospace', y);
               y += lineH + 4;
             } else {
@@ -4084,8 +4113,9 @@
             drawAlignedText('BAYAR', 'left', '14px monospace', y);
             drawAlignedText(rp(sale.paidAmount), 'right', '14px monospace', y);
             y += 20;
-            drawAlignedText('KEMBALIAN', 'left', '14px monospace', y);
-            drawAlignedText(rp(sale.changeAmount || 0), 'right', 'bold 14px monospace', y);
+            const sisaKasbon = receiptRemainingDebt(sale);
+            drawAlignedText(sisaKasbon > 0 ? 'SISA KASBON' : 'KEMBALIAN', 'left', '14px monospace', y);
+            drawAlignedText(rp(sisaKasbon > 0 ? sisaKasbon : (sale.changeAmount || 0)), 'right', 'bold 14px monospace', y);
             y += 20;
           }
 
@@ -4183,6 +4213,15 @@
 
     async function downloadReceiptJpg() {
       if (!activeReceiptSale) return;
+      const statusElAwal = document.getElementById('btPrintStatus');
+      if (isNativeApp()) {
+        // WebView APK tidak bisa menyimpan unduhan blob. Beri tahu jalur yang benar.
+        if (statusElAwal) {
+          statusElAwal.className = 'text-[11px] text-amber-700 no-print';
+          statusElAwal.textContent = 'Di aplikasi APK, gambar struk belum bisa disimpan. Pakai tombol Print (printer thermal) atau Cetak. Fitur unduh JPG berjalan di versi browser.';
+        }
+        return;
+      }
       const blob = await renderReceiptToJpgBlob(activeReceiptSale);
       if (!blob) return;
       const url = URL.createObjectURL(blob);
@@ -5804,7 +5843,8 @@
         <div class="pt-1 space-y-0.5">
           <div class="font-bold flex justify-between"><span>TOTAL</span><span>${rp(sale.total)}</span></div>
           ${tpl !== 'ringkas' && sale.paidAmount !== undefined && sale.paidAmount !== null ? `<div class="flex justify-between"><span>BAYAR</span><span>${rp(sale.paidAmount)}</span></div>` : ''}
-          ${tpl !== 'ringkas' && sale.changeAmount !== undefined && sale.changeAmount !== null ? `<div class="flex justify-between"><span>KEMBALIAN</span><span>${rp(sale.changeAmount)}</span></div>` : ''}
+          ${tpl !== 'ringkas' && receiptRemainingDebt(sale) > 0 ? `<div class="flex justify-between font-bold text-amber-700"><span>SISA KASBON</span><span>${rp(receiptRemainingDebt(sale))}</span></div>` : ''}
+          ${tpl !== 'ringkas' && receiptRemainingDebt(sale) === 0 && sale.changeAmount !== undefined && sale.changeAmount !== null ? `<div class="flex justify-between"><span>KEMBALIAN</span><span>${rp(sale.changeAmount)}</span></div>` : ''}
           ${sale.note && tpl !== 'ringkas' ? `<div class="text-[11px] text-slate-600 pt-1">Catatan: ${escapeHtml(sale.note)}</div>` : ''}
         </div>
         <div class="${alignClass(fAlign)} pt-2 border-t border-dashed mt-2">${escapeHtml(state.store.footer)}</div>

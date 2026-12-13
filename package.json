@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "build:css": "tailwindcss -c tailwind.config.js -i tailwind.input.css -o libs/tailwind.css --minify",
-    "build": "npm run build:css && mkdir -p www && cp index.html www/index.html && if [ -d libs ]; then cp -r libs www/libs; fi && if [ -f icon-512.png ]; then cp icon-512.png www/icon-512.png; fi"
+          "build": "npm run build:css && mkdir -p www && cp index.html www/index.html && if [ -d libs ]; then cp -r libs www/libs; fi && if [ -f icon-512.png ]; then cp icon-512.png www/icon-512.png; fi && if [ -f icon-192.png ]; then cp icon-192.png www/icon-192.png; fi && if [ -f manifest.json ]; then cp manifest.json www/manifest.json; fi && if [ -f sw.js ]; then cp sw.js www/sw.js; fi"
   },
   "dependencies": {
     "@capacitor/android": "^6.0.0",
