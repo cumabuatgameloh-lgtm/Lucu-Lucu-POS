@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#4338ca" />
-  <meta name="app-version" content="13.10.0" />
+  <meta name="app-version" content="13.11.0" />
   <meta name="app-build" content="0" />
   <meta name="app-build-time" content="" />
   <link rel="manifest" href="./manifest.json" />
@@ -106,17 +106,6 @@
 
         <div class="flex flex-col items-end gap-2 shrink-0">
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="checkAndApplyOneClickUpdate(true)" title="Cek & Terapkan Update (1x Klik)" aria-label="Cek dan terapkan update" class="inline-flex items-center gap-1 bg-sky-50 hover:bg-sky-100 active:scale-95 text-sky-700 border border-sky-200 px-2.5 py-2 rounded-xl text-xs font-bold transition">
-              <span>↻</span>
-              <span class="hidden sm:inline">Update</span>
-            </button>
-            <button type="button" onclick="syncPushToSheets(true)" title="Kirim ke Google Sheets" aria-label="Kirim ke Google Sheets" class="md:hidden inline-flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 border border-indigo-200 px-2.5 py-2 rounded-xl text-xs font-bold transition">
-              <span>☁️</span>
-              <span class="hidden sm:inline">Sync</span>
-            </button>
-            <button type="button" id="mobileToolsToggleBtn" onclick="toggleHeaderTools()" title="Menu Cloud & Excel" aria-label="Menu Cloud dan Excel" class="md:hidden inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 px-2.5 py-2 rounded-xl text-xs font-bold transition">
-              <span>⋮</span>
-            </button>
             <button type="button" onclick="switchTab('pengaturan')" title="Pengaturan" aria-label="Pengaturan" class="inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 p-2 rounded-xl transition-colors">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </button>
@@ -125,17 +114,6 @@
         </div>
       </div>
 
-      <!-- Tombol Cloud & Excel (Selalu tampil di Desktop, dapat dibuka/tutup di HP agar hemat layar) -->
-      <div id="headerToolsDrawer" class="hidden md:flex flex-wrap gap-2 w-full mt-3 pt-3 border-t border-slate-100">
-        <button type="button" onclick="checkAndApplyOneClickUpdate(true)" class="flex-1 sm:flex-none bg-sky-600 hover:bg-sky-700 active:scale-95 text-white text-xs md:text-sm px-3 py-2 rounded-xl font-semibold transition">↻ Cek Update (1x Klik)</button>
-        <button type="button" onclick="syncPullFromSheets(true, true)" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs md:text-sm px-3 py-2 rounded-xl font-semibold transition">↓ Tarik Data Sheets</button>
-        <button type="button" onclick="syncPushToSheets(true)" class="flex-1 sm:flex-none bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs md:text-sm px-3 py-2 rounded-xl font-semibold transition">↑ Kirim ke Sheets</button>
-        <button type="button" onclick="exportToExcel()" class="flex-1 sm:flex-none bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs md:text-sm px-3 py-2 rounded-xl font-semibold transition">Export Semua (.xlsx)</button>
-        <label class="flex-1 sm:flex-none inline-flex items-center justify-center bg-slate-700 hover:bg-slate-800 active:scale-95 text-white text-xs md:text-sm px-3 py-2 rounded-xl font-semibold cursor-pointer transition">
-          Import Excel
-          <input type="file" accept=".xlsx,.xls" class="hidden" onchange="importFromExcel(event)" />
-        </label>
-      </div>
     </header>
 
     <!-- Navigation Tabs (Sticky pill bar di HP, standar di Desktop) -->
@@ -147,6 +125,7 @@
       <button type="button" onclick="switchTab('kas')" id="tab-kas" class="tab-btn bg-white text-slate-700 px-3.5 md:px-4 py-2 rounded-xl text-xs md:text-sm font-semibold whitespace-nowrap transition">Buku Kas</button>
       <button type="button" onclick="switchTab('hutang')" id="tab-hutang" class="tab-btn bg-white text-slate-700 px-3.5 md:px-4 py-2 rounded-xl text-xs md:text-sm font-semibold whitespace-nowrap transition">Hutang Piutang</button>
       <button type="button" onclick="switchTab('rekap')" id="tab-rekap" class="tab-btn bg-white text-slate-700 px-3.5 md:px-4 py-2 rounded-xl text-xs md:text-sm font-semibold whitespace-nowrap transition">Rekap</button>
+      <button type="button" onclick="switchTab('kartustok')" id="tab-kartustok" class="tab-btn bg-white text-slate-700 px-3.5 md:px-4 py-2 rounded-xl text-xs md:text-sm font-semibold whitespace-nowrap transition">Kartu Stok</button>
       <button type="button" onclick="switchTab('pengaturan')" id="tab-pengaturan" class="tab-btn hidden md:inline-flex bg-white text-slate-700 px-3.5 md:px-4 py-2 rounded-xl text-xs md:text-sm font-semibold whitespace-nowrap transition">Pengaturan</button>
     </nav>
 
@@ -506,6 +485,24 @@
       </div>
     </section>
 
+    <!-- KARTU STOK -->
+    <section id="view-kartustok" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-bold text-base">Kartu Stok Barang</h2>
+            <p class="text-xs text-slate-500">Riwayat keluar-masuk per barang: pembelian, penjualan, retur, dan sisa stok.</p>
+          </div>
+          <select id="kartuStokProduk" onchange="renderKartuStokDetail()" class="border rounded-xl px-3 py-2 text-sm bg-white max-w-full"></select>
+        </div>
+        <div id="kartuStokRingkas" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl shadow-sm overflow-x-auto">
+        <h3 class="font-bold text-base mb-2">Mutasi Barang</h3>
+        <div id="kartuStokMutasi"></div>
+      </div>
+    </section>
+
     <!-- BUKU KAS -->
     <section id="view-kas" class="hidden space-y-4">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -641,6 +638,23 @@
     <!-- PENGATURAN -->
     <section id="view-pengaturan" class="hidden space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3 lg:col-span-2">
+          <div>
+            <h2 class="font-bold text-base">Alat Aplikasi: Update, Sinkronisasi & Excel</h2>
+            <p class="text-xs text-slate-500">Tombol Update, Sync, dan menu ⋮ dipindah dari dashboard ke sini agar layar HP lebih lega.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="checkAndApplyOneClickUpdate(true)" class="bg-sky-600 hover:bg-sky-700 active:scale-95 text-white text-xs md:text-sm px-3 py-2 rounded-xl font-semibold transition">↻ Cek Update Aplikasi</button>
+            <button type="button" onclick="syncPullFromSheets(true, true)" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs md:text-sm px-3 py-2 rounded-xl font-semibold transition">↓ Tarik Data Sheets</button>
+            <button type="button" onclick="syncPushToSheets(true)" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs md:text-sm px-3 py-2 rounded-xl font-semibold transition">↑ Kirim ke Sheets</button>
+            <button type="button" onclick="exportToExcel()" class="bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-xs md:text-sm px-3 py-2 rounded-xl font-semibold transition">Export Semua (.xlsx)</button>
+            <label class="inline-flex items-center justify-center bg-slate-700 hover:bg-slate-800 active:scale-95 text-white text-xs md:text-sm px-3 py-2 rounded-xl font-semibold cursor-pointer transition">
+              Import Excel
+              <input type="file" accept=".xlsx,.xls" class="hidden" onchange="importFromExcel(event)" />
+            </label>
+          </div>
+          <p id="syncStatusTextSettings" class="text-[11px] text-slate-500 hidden"></p>
+        </div>
         <div class="bg-white p-4 rounded-2xl shadow-sm space-y-3">
           <h2 class="font-bold text-base">1. Identitas Toko & Struk</h2>
           <div>
@@ -1264,6 +1278,34 @@
     </div>
   </div>
 
+  <!-- Modal Jumlah Barang sebelum masuk nota kasir -->
+  <div id="saleQtyModal" class="fixed inset-0 bg-black/60 backdrop-blur-[1px] hidden items-end md:items-center justify-center p-0 md:p-4 z-[60] overflow-y-auto">
+    <div class="bg-white rounded-t-3xl md:rounded-2xl p-4 md:p-5 max-w-sm w-full space-y-3 shadow-2xl mobile-bottom-sheet">
+      <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto -mt-1 mb-1 md:hidden"></div>
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm">Jumlah Barang</h3>
+        <button type="button" onclick="closeSaleQtyModal()" class="text-xs text-slate-500">Tutup</button>
+      </div>
+      <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+        <img id="saleQtyThumb" src="" alt="Barang" class="hidden w-12 h-12 rounded-lg object-cover border border-slate-200 bg-white shrink-0" />
+        <div class="min-w-0">
+          <p id="saleQtyName" class="text-sm font-bold text-slate-800 truncate">-</p>
+          <p id="saleQtyInfo" class="text-[11px] text-slate-500">-</p>
+        </div>
+      </div>
+      <div class="flex items-center border-2 border-indigo-200 rounded-xl overflow-hidden bg-white">
+        <button type="button" onclick="adjustSaleQtyModal(-1)" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 font-extrabold text-base text-slate-700">-</button>
+        <input type="number" id="saleQtyModalInput" min="1" value="1" oninput="updateSaleQtyModalTotal()" class="w-full text-center py-2.5 text-sm font-bold text-slate-800 focus:outline-none" />
+        <button type="button" onclick="adjustSaleQtyModal(1)" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 font-extrabold text-base text-slate-700">+</button>
+      </div>
+      <p id="saleQtyModalTotal" class="text-xs text-slate-600 text-center font-semibold">Subtotal: Rp 0</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="closeSaleQtyModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Batal</button>
+        <button type="button" onclick="confirmSaleQtyModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white">+ Tambah ke Nota</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Struk -->
   <div id="receiptModal" class="fixed inset-0 bg-black/60 backdrop-blur-[1px] hidden items-end md:items-center justify-center p-0 md:p-4 z-50 overflow-y-auto">
     <div class="bg-white rounded-t-3xl md:rounded-2xl p-4 md:p-5 max-w-sm w-full space-y-3 shadow-2xl max-h-[94vh] overflow-y-auto mobile-bottom-sheet">
@@ -1276,7 +1318,7 @@
       <p id="btPrintStatus" class="text-[11px] text-slate-500 no-print"></p>
       <div class="grid grid-cols-3 gap-2 no-print">
         <button type="button" onclick="printReceiptThermal()" title="Kirim struk ke printer thermal" class="px-2 py-2.5 rounded-xl text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Print</button>
-        <button type="button" onclick="printReceiptDialog()" title="Cetak lewat dialog cetak / simpan PDF" class="px-2 py-2.5 rounded-xl text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Cetak</button>
+        <button type="button" onclick="shareReceipt()" title="Bagikan struk sebagai gambar" class="px-2 py-2.5 rounded-xl text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Share</button>
         <button type="button" onclick="downloadReceiptJpg()" title="Simpan struk sebagai gambar" class="px-2 py-2.5 rounded-xl text-xs bg-teal-600 hover:bg-teal-700 text-white font-semibold">Unduh JPG</button>
       </div>
     </div>
@@ -2316,6 +2358,7 @@
         return;
       }
       if (tab === 'rekap') renderRekap();
+      if (tab === 'kartustok') renderKartuStok();
       if (tab === 'pengaturan') renderSettingsPage();
     }
 
@@ -2640,10 +2683,7 @@
       const amt = Number(document.getElementById('depositAmount').value || 0);
       const src = document.getElementById('depositSource').value;
       if (amt <= 0) return alert('Masukkan nominal deposit valid.');
-      const curBal = src === 'Kas (Tunai)' ? Number(state.wallets.tunai || 0) : Number(state.wallets.qris || 0);
-      if (curBal < amt && !confirm(`Saldo ${src} saat ini ${rp(curBal)} (lebih kecil dari ${rp(amt)}). Tetap lanjutkan deposit?`)) {
-        return;
-      }
+      if (!confirmWalletMinus(src === 'Kas (Tunai)' ? 'tunai' : 'qris', amt, 'isi saldo agen digital')) return;
       if (src === 'Kas (Tunai)') state.wallets.tunai = Number(state.wallets.tunai || 0) - amt;
       else state.wallets.qris = Number(state.wallets.qris || 0) - amt;
       state.wallets.agen = Number(state.wallets.agen || 0) + amt;
@@ -2757,6 +2797,15 @@
       if (totDisp) totDisp.textContent = rp(grandTotal);
     }
 
+    // Konfirmasi bila saldo dompet akan menjadi minus
+    function confirmWalletMinus(walletKey, amount, purpose) {
+      const bal = Number(state.wallets[walletKey] || 0);
+      const nominal = Number(amount || 0);
+      if (nominal <= bal) return true;
+      const label = walletKey === 'qris' ? 'QRIS' : (walletKey === 'agen' ? 'Agen Digital' : 'Kas Tunai');
+      return confirm(`Saldo ${label} sekarang ${rp(bal)}, sedangkan ${purpose || 'transaksi ini'} butuh ${rp(nominal)}.\n\nSaldo akan menjadi MINUS ${rp(bal - nominal)}.\n\nTetap lanjutkan?`);
+    }
+
     function applyWalletChange(payMethod, amount) {
       if (payMethod === 'Kas (Tunai)') state.wallets.tunai = Number(state.wallets.tunai || 0) + Number(amount || 0);
       else if (payMethod === 'QRIS' || payMethod === 'Transfer Bank') state.wallets.qris = Number(state.wallets.qris || 0) + Number(amount || 0);
@@ -2779,9 +2828,7 @@
         const price = Number(document.getElementById('digPrice').value || 0);
         const digMod = Number(document.getElementById('digModal').value || 0);
         if (price <= 0) return alert('Masukkan harga jual ke pembeli terlebih dahulu.');
-        if (digMod > Number(state.wallets.agen || 0) && !confirm(`Saldo Agen Digital (${rp(state.wallets.agen)}) kurang dari modal transaksi (${rp(digMod)}). Tetap lanjutkan?`)) {
-          return;
-        }
+        if (!confirmWalletMinus('agen', digMod, 'modal transaksi digital')) return;
         pendingPaymentTotal = price;
       }
 
@@ -3654,6 +3701,9 @@
       const hasExactBatchCost = (unitPrice > 0 || ongkir > 0);
       const exactBatchCost = hasExactBatchCost ? ((unitPrice * qty) + ongkir) : (qty * (effectiveModalUnit > 0 ? effectiveModalUnit : (item ? Number(item.modal || 0) : 0)));
 
+      if (payMethod === 'Kas (Tunai)' && !confirmWalletMinus('tunai', exactBatchCost, 'pembelian ini')) return;
+      if (payMethod === 'QRIS' && !confirmWalletMinus('qris', exactBatchCost, 'pembelian ini')) return;
+
       if (item) {
         const oldQty = Math.max(0, Number(item.qty || 0));
         const oldModal = Number(item.modal || 0);
@@ -3773,9 +3823,7 @@
       if (amt <= 0) return alert('Masukkan nominal transfer yang valid.');
       const fromKey = fromW === 'Kas (Tunai)' ? 'tunai' : 'qris';
       const toKey = toW === 'Kas (Tunai)' ? 'tunai' : 'qris';
-      if (Number(state.wallets[fromKey] || 0) < amt && !confirm(`Saldo ${fromW} (${rp(state.wallets[fromKey] || 0)}) kurang dari ${rp(amt)}. Tetap lanjutkan?`)) {
-        return;
-      }
+      if (!confirmWalletMinus(fromKey, amt, 'transfer dompet ini')) return;
       state.wallets[fromKey] = Number(state.wallets[fromKey] || 0) - amt;
       state.wallets[toKey] = Number(state.wallets[toKey] || 0) + amt;
       const suffix = note ? ` (${note})` : '';
@@ -3795,12 +3843,7 @@
       const wallet = document.getElementById('kasWallet').value;
       if (!desc || amount <= 0) return alert('Lengkapi keterangan dan nominal.');
 
-      if (type === 'Keluar') {
-        const curBal = wallet === 'Kas (Tunai)' ? Number(state.wallets.tunai || 0) : Number(state.wallets.qris || 0);
-        if (curBal < amount && !confirm(`Saldo ${wallet} saat ini ${rp(curBal)} (lebih kecil dari pengeluaran ${rp(amount)}). Tetap lanjutkan?`)) {
-          return;
-        }
-      }
+      if (type === 'Keluar' && !confirmWalletMinus(wallet === 'Kas (Tunai)' ? 'tunai' : 'qris', amount, 'pengeluaran kas ini')) return;
 
       state.cash.unshift({ id: generateUniqueId(), date: todayStr(), type, desc, amount, wallet });
       const delta = type === 'Masuk' ? amount : -amount;
@@ -3825,9 +3868,7 @@
         if (d.type === 'Piutang') {
           state.wallets[walletKey] = Number(state.wallets[walletKey] || 0) + amt;
         } else {
-          if (Number(state.wallets[walletKey] || 0) < amt && !confirm(`Saldo ${chosenWallet} saat ini ${rp(state.wallets[walletKey] || 0)} (lebih kecil dari ${rp(amt)}). Tetap tandai Lunas?`)) {
-            return;
-          }
+          if (!confirmWalletMinus(walletKey, amt, 'pelunasan hutang ini')) return;
           state.wallets[walletKey] = Number(state.wallets[walletKey] || 0) - amt;
         }
         d.settledWallet = chosenWallet;
@@ -3950,8 +3991,8 @@
       if (!navigator.bluetooth || typeof navigator.bluetooth.requestDevice !== 'function') {
         statusEl.className = 'text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-2.5 no-print';
         statusEl.textContent = isAndroidWebView
-          ? 'Info Aplikasi Android (WebView): Cetak Bluetooth langsung tidak didukung oleh komponen WebView bawaan Android. Gunakan tombol "Cetak / PDF" (via layanan cetak Bluetooth Android/RawBT) atau "Unduh JPG" / "Share".'
-          : 'Browser ini tidak mendukung Web Bluetooth langsung. Gunakan Google Chrome di Android/PC, tombol "Cetak / PDF", atau "Unduh JPG".';
+          ? 'Info Aplikasi Android (WebView): Cetak Bluetooth langsung tidak didukung oleh komponen WebView bawaan Android. Gunakan tombol "Print" (lewat RawBT) atau "Share".'
+          : 'Browser ini tidak mendukung Web Bluetooth langsung. Gunakan Google Chrome di Android/PC, tombol "Share", atau "Unduh JPG".';
         return;
       }
       try {
@@ -4160,6 +4201,46 @@
       return btoa(bin);
     }
 
+    async function printReceiptViaBle() {
+      const Plugins = (window.Capacitor && window.Capacitor.Plugins) || {};
+      const Ble = Plugins.BleClient;
+      if (!Ble) throw new Error('Plugin Bluetooth LE tidak tersedia di APK ini.');
+
+      await Ble.initialize();
+      try {
+        const enabled = await Ble.isEnabled();
+        if (!enabled) await Ble.requestEnable();
+      } catch (e) {}
+
+      const device = await Ble.requestDevice({ services: [] });
+      if (!device || !device.deviceId) throw new Error('Printer tidak dipilih.');
+
+      await Ble.connect(device.deviceId);
+      try {
+        const services = await Ble.getServices(device.deviceId);
+        let target = null;
+        for (const svc of services) {
+          const chars = await Ble.getCharacteristics(device.deviceId, svc.uuid);
+          const writable = chars.find(c => c.properties && (c.properties.Write || c.properties.WriteWithoutResponse));
+          if (writable) {
+            target = { service: svc.uuid, characteristic: writable.uuid, writeWithoutResponse: !!(writable.properties && writable.properties.WriteWithoutResponse) };
+            break;
+          }
+        }
+        if (!target) throw new Error('Printer Bluetooth tidak punya jalur tulis data.');
+
+        const payload = buildReceiptEscPosBytes(activeReceiptSale);
+        const chunkSize = 100;
+        for (let i = 0; i < payload.length; i += chunkSize) {
+          const chunk = payload.slice(i, i + chunkSize);
+          await Ble.write(device.deviceId, target.service, target.characteristic, new DataView(chunk.buffer), target.writeWithoutResponse);
+          await new Promise(r => setTimeout(r, 40));
+        }
+      } finally {
+        try { await Ble.disconnect(device.deviceId); } catch (e) {}
+      }
+    }
+
     async function printReceiptThermal() {
       if (!activeReceiptSale) return;
       const statusEl = document.getElementById('btPrintStatus');
@@ -4168,6 +4249,20 @@
         statusEl.textContent = 'Menyiapkan struk untuk printer thermal...';
       }
       if (isNativeApp()) {
+        const Ble = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins.BleClient : null;
+        if (Ble) {
+          if (statusEl) statusEl.textContent = 'Pilih printer Bluetooth...';
+          try {
+            await printReceiptViaBle();
+            if (statusEl) statusEl.textContent = 'Struk berhasil dicetak ke printer Bluetooth.';
+            return;
+          } catch (err) {
+            if (statusEl) {
+              statusEl.className = 'text-[11px] text-amber-700 no-print';
+              statusEl.textContent = 'Cetak Bluetooth langsung gagal (' + (err.message || err) + '). Mencoba kirim lewat RawBT...';
+            }
+          }
+        }
         const b64 = bytesToBase64(buildReceiptEscPosBytes(activeReceiptSale));
         try {
           const launcher = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.AppLauncher : null;
@@ -4188,7 +4283,7 @@
       }
       if (statusEl) {
         statusEl.className = 'text-[11px] text-amber-700 no-print';
-        statusEl.textContent = 'Printer thermal langsung butuh aplikasi RawBT di Android atau Chrome yang mendukung Bluetooth. Untuk PC, pakai tombol Cetak.';
+        statusEl.textContent = 'Printer thermal butuh aplikasi RawBT di Android atau Chrome yang mendukung Bluetooth. Di PC, pakai tombol Share atau Unduh JPG.';
       }
     }
 
@@ -4206,19 +4301,96 @@
       }
       if (statusEl) {
         statusEl.textContent = isNativeApp()
-          ? 'Jika dialog cetak tidak muncul, gunakan tombol Print (printer thermal lewat RawBT).'
+          ? 'Jika dialog cetak tidak muncul, gunakan tombol Print (printer thermal) atau Share.'
           : 'Pilih printer atau Simpan sebagai PDF di dialog cetak.';
       }
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
+        reader.onerror = () => reject(new Error('Gagal membaca gambar struk.'));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function receiptJpgFileName(sale) {
+      return `Struk_${cleanDate(sale.date)}_${sale.id || 'nota'}.jpg`;
+    }
+
+    async function writeReceiptJpgToCache(blob, fileName) {
+      const FS = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins.Filesystem : null;
+      if (!FS) throw new Error('Plugin Filesystem tidak tersedia di APK ini.');
+      const data = await blobToBase64(blob);
+      const res = await FS.writeFile({ path: fileName, data, directory: 'CACHE' });
+      return res.uri;
+    }
+
+    async function saveReceiptJpgToDocuments(blob, fileName) {
+      const FS = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins.Filesystem : null;
+      if (!FS) throw new Error('Plugin Filesystem tidak tersedia di APK ini.');
+      const data = await blobToBase64(blob);
+      const res = await FS.writeFile({ path: 'Luculucu/' + fileName, data, directory: 'DOCUMENTS', recursive: true });
+      return res.uri;
+    }
+
+    async function shareReceipt() {
+      if (!activeReceiptSale) return;
+      const statusEl = document.getElementById('btPrintStatus');
+      const say = (msg, warn) => {
+        if (!statusEl) return;
+        statusEl.className = warn ? 'text-[11px] text-amber-700 no-print' : 'text-[11px] text-slate-500 no-print';
+        statusEl.textContent = msg;
+      };
+      if (isNativeApp()) {
+        const Plugins = (window.Capacitor && window.Capacitor.Plugins) || {};
+        if (!Plugins.Share || !Plugins.Filesystem) {
+          say('Plugin Share/Filesystem belum ada di APK ini.', true);
+          return;
+        }
+        say('Menyiapkan gambar struk...');
+        try {
+          const blob = await renderReceiptToJpgBlob(activeReceiptSale);
+          if (!blob) throw new Error('Gambar struk gagal dibuat.');
+          const uri = await writeReceiptJpgToCache(blob, receiptJpgFileName(activeReceiptSale));
+          await Plugins.Share.share({
+            title: 'Struk ' + state.store.name,
+            text: 'Struk ' + state.store.name + ' - ' + rp(activeReceiptSale.total),
+            url: uri,
+            dialogTitle: 'Bagikan struk'
+          });
+          say('Struk dibagikan lewat menu Share Android.');
+        } catch (err) {
+          say('Gagal membagikan struk (' + (err.message || err) + ').', true);
+        }
+        return;
+      }
+      await shareOrCopyReceipt();
     }
 
     async function downloadReceiptJpg() {
       if (!activeReceiptSale) return;
       const statusElAwal = document.getElementById('btPrintStatus');
+      const fileName = receiptJpgFileName(activeReceiptSale);
       if (isNativeApp()) {
-        // WebView APK tidak bisa menyimpan unduhan blob. Beri tahu jalur yang benar.
         if (statusElAwal) {
-          statusElAwal.className = 'text-[11px] text-amber-700 no-print';
-          statusElAwal.textContent = 'Di aplikasi APK, gambar struk belum bisa disimpan. Pakai tombol Print (printer thermal) atau Cetak. Fitur unduh JPG berjalan di versi browser.';
+          statusElAwal.className = 'text-[11px] text-slate-500 no-print';
+          statusElAwal.textContent = 'Menyimpan gambar struk...';
+        }
+        try {
+          const blob = await renderReceiptToJpgBlob(activeReceiptSale);
+          if (!blob) throw new Error('Gambar struk gagal dibuat.');
+          await saveReceiptJpgToDocuments(blob, fileName);
+          if (statusElAwal) {
+            statusElAwal.className = 'text-[11px] text-slate-500 no-print';
+            statusElAwal.textContent = 'Struk JPG tersimpan di folder Documents/Luculucu (' + fileName + ').';
+          }
+        } catch (err) {
+          if (statusElAwal) {
+            statusElAwal.className = 'text-[11px] text-amber-700 no-print';
+            statusElAwal.textContent = 'Gagal menyimpan struk (' + (err.message || err) + '). Pakai tombol Share.';
+          }
         }
         return;
       }
@@ -4227,7 +4399,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Struk_${cleanDate(activeReceiptSale.date)}_${activeReceiptSale.id || 'nota'}.jpg`;
+      a.download = fileName;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -4267,6 +4439,136 @@
       } catch (e) {
         alert(text);
       }
+    }
+
+    // KARTU STOK
+    function buildStockMutations(stockItem) {
+      const nameKey = String(stockItem.name || '').trim().toLowerCase();
+      const codeKey = String(stockItem.barcode || '').trim();
+      const isSame = (objName, objBarcode) => {
+        if (codeKey && objBarcode && String(objBarcode).trim() === codeKey) return true;
+        return nameKey !== '' && String(objName || '').trim().toLowerCase() === nameKey;
+      };
+      const rows = [];
+
+      state.purchases.forEach(p => {
+        const qty = Number(p.qty || 0);
+        if (qty <= 0) return;
+        const byId = p.stockId && String(p.stockId) === String(stockItem.id);
+        if (!byId && !isSame(p.itemName, p.barcode)) return;
+        rows.push({
+          date: cleanDate(p.date),
+          type: 'Pembelian',
+          inQty: qty,
+          outQty: 0,
+          note: `${p.supplier || '-'} • modal ${rp(p.modalUnit || p.unitPrice || 0)}/${p.unit || 'pcs'} • ${p.payMethod || '-'}`
+        });
+      });
+
+      state.sales.forEach(s => {
+        if (s.kind === 'Jasa Digital') return;
+        const items = Array.isArray(s.items) && s.items.length > 0
+          ? s.items
+          : [{ name: s.summary, qty: 1, unit: 'pcs', price: s.total }];
+        items.forEach(it => {
+          if (!isSame(it.name, it.barcode)) return;
+          const sold = Number(it.qty || 0) - Number(it.returnedQty || 0);
+          if (sold > 0) {
+            rows.push({
+              date: cleanDate(s.date),
+              type: 'Penjualan',
+              inQty: 0,
+              outQty: sold,
+              note: `${s.customer || 'Pelanggan'} • ${formatShortPayMethod(s.payMethod)} • @ ${rp(it.price)}`
+            });
+          }
+          const returned = Number(it.returnedQty || 0);
+          if (returned > 0) {
+            rows.push({ date: cleanDate(s.date), type: 'Retur Jual', inQty: returned, outQty: 0, note: 'Barang kembali ke stok' });
+          }
+        });
+      });
+
+      rows.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      return rows;
+    }
+
+    function renderKartuStok() {
+      const sel = document.getElementById('kartuStokProduk');
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = state.stock.length
+        ? state.stock.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')
+        : '<option value="">Belum ada barang</option>';
+      if (prev && state.stock.some(s => String(s.id) === prev)) sel.value = prev;
+      renderKartuStokDetail();
+    }
+
+    function renderKartuStokDetail() {
+      const ringkas = document.getElementById('kartuStokRingkas');
+      const mutasi = document.getElementById('kartuStokMutasi');
+      const sel = document.getElementById('kartuStokProduk');
+      if (!ringkas || !mutasi || !sel) return;
+
+      const item = state.stock.find(s => String(s.id) === String(sel.value));
+      if (!item) {
+        ringkas.innerHTML = '';
+        mutasi.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">Pilih barang untuk melihat kartu stok.</p>';
+        return;
+      }
+
+      const rows = buildStockMutations(item);
+      const totalIn = rows.reduce((a, r) => a + r.inQty, 0);
+      const totalOut = rows.reduce((a, r) => a + r.outQty, 0);
+      const currentQty = Number(item.qty || 0);
+      const openingQty = currentQty - totalIn + totalOut;
+
+      const card = (label, value, sub, tone) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+          <p class="text-[11px] text-slate-500">${label}</p>
+          <p class="text-base font-extrabold ${tone || 'text-slate-800'}">${value}</p>
+          <p class="text-[10px] text-slate-400">${sub || '&nbsp;'}</p>
+        </div>`;
+      ringkas.innerHTML = [
+        card('Stok Awal', `${openingQty} ${escapeHtml(item.unit || 'pcs')}`, 'sebelum mutasi tercatat'),
+        card('Total Masuk', `+${totalIn} ${escapeHtml(item.unit || 'pcs')}`, 'pembelian & retur jual', 'text-emerald-600'),
+        card('Total Keluar', `-${totalOut} ${escapeHtml(item.unit || 'pcs')}`, 'penjualan & retur beli', 'text-rose-600'),
+        card('Stok Sekarang', `${currentQty} ${escapeHtml(item.unit || 'pcs')}`, 'nilai stok ' + rp(currentQty * Number(item.modal || 0)))
+      ].join('');
+
+      if (!rows.length) {
+        mutasi.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">Belum ada mutasi untuk barang ini.</p>';
+        return;
+      }
+
+      let sisa = openingQty;
+      const bodyRows = rows.map((r, i) => {
+        sisa = sisa + r.inQty - r.outQty;
+        const tone = r.type === 'Pembelian' || r.type === 'Retur Jual' ? 'text-emerald-700' : 'text-rose-600';
+        return `<tr class="border-b hover:bg-slate-50">
+          <td class="py-2 pr-3 text-xs text-slate-500">${i + 1}</td>
+          <td class="pr-3 whitespace-nowrap">${r.date}</td>
+          <td class="pr-3 whitespace-nowrap font-semibold ${tone}">${r.type}</td>
+          <td class="pr-3 text-right whitespace-nowrap">${r.inQty ? r.inQty : '-'}</td>
+          <td class="pr-3 text-right whitespace-nowrap">${r.outQty ? r.outQty : '-'}</td>
+          <td class="pr-4 text-right whitespace-nowrap font-bold">${sisa}</td>
+          <td class="text-xs text-slate-600">${escapeHtml(r.note)}</td>
+        </tr>`;
+      }).join('');
+
+      mutasi.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 mb-2 text-xs text-slate-600">
+          <span class="font-bold text-slate-800">${escapeHtml(item.name)}</span>
+          <span class="bg-slate-100 px-2 py-0.5 rounded-lg">${escapeHtml(item.sku || '-')}</span>
+          <span class="bg-slate-100 px-2 py-0.5 rounded-lg">${escapeHtml(item.category || '-')}</span>
+          <span class="bg-slate-100 px-2 py-0.5 rounded-lg">Barcode: ${escapeHtml(item.barcode || '-')}</span>
+        </div>
+        <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left min-w-[560px]">
+          <thead><tr class="border-b text-slate-500 align-bottom"><th class="py-2 pr-3">No</th><th class="pr-3">Tanggal</th><th class="pr-3">Jenis</th><th class="pr-3 text-right">Masuk</th><th class="pr-3 text-right">Keluar</th><th class="pr-4 text-right">Sisa</th><th>Keterangan</th></tr></thead>
+          <tbody>${bodyRows}</tbody>
+        </table>
+        </div>`;
     }
 
     // SCANNER
@@ -5341,7 +5643,73 @@
       const nameInp = document.getElementById('saleItemNameInput');
       if (nameInp) nameInp.value = found.name || '';
       updateSaleItemThumb();
-      addItemToCart();
+      openSaleQtyModal(found.id);
+    }
+
+    // MODAL JUMLAH BARANG SEBELUM MASUK NOTA
+    let saleQtyPendingItemId = null;
+
+    function openSaleQtyModal(stockId) {
+      const found = state.stock.find(s => String(s.id) === String(stockId));
+      if (!found) return;
+      saleQtyPendingItemId = found.id;
+      const thumb = document.getElementById('saleQtyThumb');
+      const src = String(found.image || '').trim();
+      if (thumb) {
+        if (src) {
+          thumb.src = src;
+          thumb.classList.remove('hidden');
+        } else {
+          thumb.removeAttribute('src');
+          thumb.classList.add('hidden');
+        }
+      }
+      document.getElementById('saleQtyName').textContent = found.name || '-';
+      document.getElementById('saleQtyInfo').textContent = `${found.unit || 'pcs'} • Stok ${Number(found.qty || 0)} • ${rp(found.price)}`;
+      const inp = document.getElementById('saleQtyModalInput');
+      const inCart = cart.find(c => String(c.id) === String(found.id));
+      inp.max = String(Number(found.qty || 0));
+      inp.value = String(inCart ? Number(inCart.qty || 1) : 1);
+      updateSaleQtyModalTotal();
+      const modal = document.getElementById('saleQtyModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      try { inp.focus(); inp.select(); } catch (e) {}
+    }
+
+    function closeSaleQtyModal() {
+      const modal = document.getElementById('saleQtyModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function adjustSaleQtyModal(delta) {
+      const inp = document.getElementById('saleQtyModalInput');
+      if (!inp) return;
+      const next = Math.max(1, Number(inp.value || 1) + delta);
+      inp.value = String(next);
+      updateSaleQtyModalTotal();
+    }
+
+    function updateSaleQtyModalTotal() {
+      const found = state.stock.find(s => String(s.id) === String(saleQtyPendingItemId));
+      const qty = Math.max(0, Number(document.getElementById('saleQtyModalInput')?.value || 0));
+      const el = document.getElementById('saleQtyModalTotal');
+      if (el) el.textContent = 'Subtotal: ' + rp(qty * Number(found ? found.price : 0));
+    }
+
+    function confirmSaleQtyModal() {
+      const found = state.stock.find(s => String(s.id) === String(saleQtyPendingItemId));
+      if (!found) return closeSaleQtyModal();
+      const qty = Math.floor(Number(document.getElementById('saleQtyModalInput').value || 0));
+      if (qty <= 0) return alert('Jumlah harus lebih dari 0.');
+      if (qty > Number(found.qty || 0)) return alert('Stok tidak mencukupi (tersedia: ' + Number(found.qty || 0) + ' ' + (found.unit || 'pcs') + ').');
+      const existing = cart.find(c => String(c.id) === String(found.id));
+      if (existing) existing.qty = qty;
+      else cart.push({ id: found.id, stockId: found.id, barcode: found.barcode || '', name: found.name, unit: found.unit, qty, modal: found.modal, price: found.price });
+      closeSaleQtyModal();
+      renderCart();
     }
 
     function syncHeaderStoreLogo() {

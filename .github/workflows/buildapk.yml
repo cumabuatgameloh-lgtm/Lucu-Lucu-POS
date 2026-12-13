@@ -118,6 +118,15 @@ jobs:
           fi
           grep -n 'CAMERA' "$MANIFEST" || true
 
+      - name: Izin Bluetooth untuk printer thermal
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          if [ -f "$MANIFEST" ] && ! grep -q 'BLUETOOTH_CONNECT' "$MANIFEST"; then
+            sed -i 's|<application|<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />\n    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />\n    <application|' "$MANIFEST"
+            echo "Izin Bluetooth ditambahkan."
+          fi
+          grep -n 'BLUETOOTH' "$MANIFEST" || true
+
       - name: Siapkan kunci tanda tangan dari Secrets
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
