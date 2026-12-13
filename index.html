@@ -2002,7 +2002,25 @@
       saveLocal(false);
     }
 
+    function sheetsPayloadHasAnyData(sheetsObj) {
+      if (!sheetsObj || typeof sheetsObj !== 'object') return false;
+      const keys = ['Master_Stok', 'Penjualan', 'Pembelian', 'Buku_Kas', 'Hutang_Piutang'];
+      for (const k of keys) {
+        if (Array.isArray(sheetsObj[k]) && sheetsObj[k].length > 1) return true;
+      }
+      const idRows = sheetsObj.Identitas_Dompet;
+      if (Array.isArray(idRows) && idRows.length > 1) {
+        for (let i = 1; i < idRows.length; i++) {
+          const r = idRows[i] || [];
+          if (String(r[0] || '') === 'dompet' && Number(r[2] || 0) !== 0) return true;
+          if (String(r[0] || '') === 'toko' && String(r[3] || '').trim()) return true;
+        }
+      }
+      return false;
+    }
+
     async function syncPullFromSheets(notify = false, force = false) {
+      const statusEl = document.getElementById('syncStatusText');
       const url = (state.scriptUrl || DEFAULT_SCRIPT_URL || '').trim();
       if (!url) {
         if (statusEl) {
@@ -2012,7 +2030,6 @@
         if (notify) alert('URL Web App Google Apps Script (/exec) belum diisi. Silakan tempel URL Anda di menu Pengaturan bagian 3.');
         return;
       }
-      const statusEl = document.getElementById('syncStatusText');
 
       // 1. Cegah panggilan tarik data ganda bertabrakan
       if (isPullingFromSheets) {
@@ -2030,60 +2047,57 @@
         return;
       }
 
-      // 2. Periksa antrean / perubahan lokal terbaru sebelum menimpa state dari Sheets
+      // 2. Tombol Tarik Data MURNI mengambil data dari Sheets (TIDAK PERNAH mengirim/menimpa Sheets)
+      // Konfirmasi hanya diminta jika di HP sudah ada data lokal yang belum terkirim
+      const localHasData = hasLocalData();
       const hasPendingLocal = localStorage.getItem(PENDING_SYNC_KEY) === '1';
-      const lastMutationTs = Number(localStorage.getItem(LAST_LOCAL_MUTATION_KEY) || 0);
-      const hasRecentMutation = lastMutationTs > 0 && (Date.now() - lastMutationTs) < 15000;
 
-      if (hasPendingLocal || hasRecentMutation) {
-        if (!force && !notify) {
-          if (statusEl) {
-            statusEl.className = 'text-[11px] md:text-xs text-amber-600 mt-0.5 truncate';
-            statusEl.textContent = 'Status Sinkronisasi: Ada data lokal baru belum terkirim — mengirim ke Sheets dulu...';
-          }
-          updateNetworkAndSyncBadge();
-          await syncPushToSheets(false);
-          return;
-        }
-
-        const pushFirst = confirm(
-          'Terdapat transaksi atau perubahan data lokal di HP yang belum tersinkron ke Google Sheets.\n\n' +
-          '• Klik OK untuk MENGIRIM data lokal ke Sheets terlebih dahulu (disarankan agar transaksi baru tidak hilang).\n' +
-          '• Klik Cancel untuk membatalkan / memilih timpa langsung dari Sheets.'
+      if (localHasData && hasPendingLocal && !force) {
+        const confirmOverwrite = confirm(
+          'Di HP ini terdapat perubahan data lokal yang belum dikirim ke Google Sheets.\n\n' +
+          'Melanjutkan Tarik Data akan MENGGANTI data lokal di HP dengan data dari Google Sheets (data di Google Sheets tidak akan diubah).\n\n' +
+          'Lanjutkan tarik data dari Google Sheets?'
         );
-        if (pushFirst) {
-          await syncPushToSheets(true);
-          return;
-        }
-        const confirmOverwrite = confirm('Yakin ingin menimpa data lokal HP dengan data dari Google Sheets? Transaksi lokal yang belum terkirim akan diganti.');
         if (!confirmOverwrite) return;
       }
 
       isPullingFromSheets = true;
-      const mutationSnapshotBeforePull = localStorage.getItem(LAST_LOCAL_MUTATION_KEY) || '';
       try {
         if (statusEl) {
           statusEl.className = 'text-[11px] md:text-xs text-amber-600 mt-0.5 truncate';
           statusEl.textContent = 'Status Sinkronisasi: Mengambil data dari Sheets...';
         }
-        const res = await fetch(url);
+        const sep = url.includes('?') ? '&' : '?';
+        const fetchUrl = url + sep + '_ts=' + Date.now();
+        const res = await fetch(fetchUrl, {
+          method: 'GET',
+          mode: 'cors',
+          redirect: 'follow',
+          cache: 'no-store'
+        });
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
+        const rawText = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error('Respons Apps Script bukan JSON valid. Pastikan Deployment Web App diatur ke "Anyone" (Siapa saja).');
+        }
 
-        // Cegah penimpaan jika pengguna baru saja menginput transaksi baru saat fetch sedang berjalan
-        const mutationSnapshotAfterPull = localStorage.getItem(LAST_LOCAL_MUTATION_KEY) || '';
-        const mutatedDuringPull = (mutationSnapshotAfterPull !== mutationSnapshotBeforePull) || (localStorage.getItem(PENDING_SYNC_KEY) === '1');
-        if (mutatedDuringPull) {
-          if (statusEl) {
-            statusEl.className = 'text-[11px] md:text-xs text-amber-700 mt-0.5 truncate';
-            statusEl.textContent = 'Status Sinkronisasi: Tarik data ditahan karena ada transaksi baru di HP — mengirim ke Sheets...';
-          }
-          await syncPushToSheets(false);
-          if (notify) alert('Terdeteksi transaksi baru yang baru saja diinput di HP saat tarik data berlangsung. Data lokal dipertahankan dan dikirim ke Google Sheets.');
-          return;
+        if (data && data.ok === false) {
+          throw new Error(data.error || 'Apps Script mengembalikan error saat membaca data.');
         }
 
         if (data && data.ok && data.sheets && typeof data.sheets === 'object') {
+          if (!sheetsPayloadHasAnyData(data.sheets) && localHasData) {
+            if (statusEl) {
+              statusEl.className = 'text-[11px] md:text-xs text-amber-700 mt-0.5 truncate';
+              statusEl.textContent = 'Status Sinkronisasi: Sheets kosong — data lokal HP dipertahankan';
+            }
+            updateNetworkAndSyncBadge();
+            if (notify) alert('Data di Google Sheets terbaca kosong, sehingga data lokal di HP tidak ditimpa. Jika ingin mengunggah data HP ke Sheets, gunakan tombol "Kirim ke Sheets".');
+            return;
+          }
           applySheetsMapToState(data.sheets);
           renderAll();
           if (statusEl) {
@@ -2091,8 +2105,17 @@
             statusEl.textContent = 'Status Sinkronisasi: Terupdate (' + new Date().toLocaleTimeString('id-ID') + ')';
           }
           updateNetworkAndSyncBadge();
-          if (notify) alert('Data berhasil ditarik dari Google Sheets.');
+          if (notify) alert('Data berhasil ditarik dari Google Sheets!');
         } else if (data && data.ok && Array.isArray(data.rows)) {
+          if (data.rows.length < 2 && localHasData) {
+            if (statusEl) {
+              statusEl.className = 'text-[11px] md:text-xs text-amber-700 mt-0.5 truncate';
+              statusEl.textContent = 'Status Sinkronisasi: Sheets kosong — data lokal HP dipertahankan';
+            }
+            updateNetworkAndSyncBadge();
+            if (notify) alert('Data di Google Sheets terbaca kosong, sehingga data lokal di HP tidak ditimpa.');
+            return;
+          }
           rowsToState(data.rows);
           renderAll();
           if (statusEl) {
@@ -2100,14 +2123,14 @@
             statusEl.textContent = 'Status Sinkronisasi: Terupdate (' + new Date().toLocaleTimeString('id-ID') + ')';
           }
           updateNetworkAndSyncBadge();
-          if (notify) alert('Data berhasil ditarik dari Google Sheets.');
+          if (notify) alert('Data berhasil ditarik dari Google Sheets!');
         } else {
           throw new Error('Format data Sheets tidak sesuai');
         }
       } catch (err) {
         if (statusEl) {
           statusEl.className = 'text-[11px] md:text-xs text-rose-600 mt-0.5 truncate';
-          statusEl.textContent = 'Status Sinkronisasi: Mode Offline / Gagal tarik data (pakai data lokal)';
+          statusEl.textContent = 'Status Sinkronisasi: Gagal tarik data (' + (err.message || 'Cek koneksi/URL') + ')';
         }
         updateNetworkAndSyncBadge();
         if (notify) alert('Gagal menarik data dari Sheets: ' + err.message);
@@ -2117,6 +2140,7 @@
     }
 
     async function syncPushToSheets(notify = false) {
+      const statusEl = document.getElementById('syncStatusText');
       saveLocal(true);
       const url = (state.scriptUrl || DEFAULT_SCRIPT_URL || '').trim();
       if (!url) {
@@ -2127,7 +2151,6 @@
         if (notify) alert('URL Web App Google Apps Script (/exec) belum diisi. Silakan tempel URL Anda di menu Pengaturan bagian 3.');
         return;
       }
-      const statusEl = document.getElementById('syncStatusText');
       if (typeof navigator !== 'undefined' && navigator.onLine === false) {
         if (statusEl) {
           statusEl.className = 'text-[11px] md:text-xs text-amber-700 mt-0.5 truncate';
@@ -2471,6 +2494,8 @@
     }
 
     function saveSystemSettings() {
+      const prevUrl = (state.scriptUrl || '').trim();
+      const hadDataBefore = hasLocalData();
       state.wallets.tunai = Number(document.getElementById('cfgWalletTunai').value || 0);
       state.wallets.qris = Number(document.getElementById('cfgWalletQris').value || 0);
       state.wallets.agen = Number(document.getElementById('cfgWalletAgen').value || 0);
@@ -2481,6 +2506,24 @@
           return alert('Kode PIN keamanan reset harus berupa 4 sampai 6 digit angka.');
         }
         state.resetPin = pinInp;
+      }
+      const hasDataAfter = hasLocalData();
+      // Jika perangkat masih kosong dan baru saja mengisi/mengganti URL Apps Script, jangan kirim data kosong ke Sheets
+      if (!hadDataBefore && !hasDataAfter) {
+        saveLocal(false);
+        renderAll();
+        if (state.scriptUrl && state.scriptUrl !== prevUrl) {
+          const pullNow = confirm(
+            'Pengaturan URL Apps Script berhasil disimpan.\n\n' +
+            'Karena data di HP ini masih kosong, apakah Anda ingin langsung MENARIK data dari Google Sheets sekarang?'
+          );
+          if (pullNow) {
+            syncPullFromSheets(true, true);
+          }
+        } else {
+          alert('Pengaturan sistem berhasil disimpan secara lokal.');
+        }
+        return;
       }
       renderAll();
       syncPushToSheets(true);
