@@ -1,8 +1,8 @@
 {
-  "version": "13.16.0",
-  "build": 11,
-  "buildTime": "2026-12-13T17:55:15Z",
-  "buildTimeEpoch": 1797184515000,
+  "version": "13.16.1",
+  "build": 12,
+  "buildTime": "2026-12-13T18:25:45Z",
+  "buildTimeEpoch": 1797186345000,
   "notes": "Merge branch 'main' of https://github.com/cumabuatgameloh-lgtm/Lucu-Lucu-POS",
   "apkUrl": "https://github.com/cumabuatgameloh-lgtm/Lucu-Lucu-POS/releases/latest/download/Luculucu-POS.apk"
 }
