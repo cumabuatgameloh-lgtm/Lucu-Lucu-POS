@@ -1,8 +1,8 @@
 {
   "version": "13.10.0",
-  "build": 0,
-  "buildTime": "",
-  "buildTimeEpoch": 0,
-  "notes": "Daftar barang bergambar, 3 tombol struk, cetak thermal, versi otomatis.",
+  "build": 5,
+  "buildTime": "2026-12-13T12:53:30Z",
+  "buildTimeEpoch": 1797166410000,
+  "notes": "Daftar barang bergambar, 3 tombol struk, versi otomatis, keystore ke Secrets",
   "apkUrl": "https://github.com/cumabuatgameloh-lgtm/Lucu-Lucu-POS/releases/latest/download/Luculucu-POS.apk"
 }
