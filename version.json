@@ -1,8 +1,8 @@
 {
-  "version": "13.10.0",
-  "build": 5,
-  "buildTime": "2026-12-13T12:53:30Z",
-  "buildTimeEpoch": 1797166410000,
-  "notes": "Daftar barang bergambar, 3 tombol struk, versi otomatis, keystore ke Secrets",
+  "version": "13.11.0",
+  "build": 6,
+  "buildTime": "2026-12-13T14:02:19Z",
+  "buildTimeEpoch": 1797170539000,
+  "notes": "Gabung perbaikan bug dan fitur baru ke main",
   "apkUrl": "https://github.com/cumabuatgameloh-lgtm/Lucu-Lucu-POS/releases/latest/download/Luculucu-POS.apk"
 }
