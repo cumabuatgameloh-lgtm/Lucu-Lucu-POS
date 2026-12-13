@@ -1,5 +1,5 @@
 {
-  "version": "13.9.7",
-  "notes": "Tampilan offline, layar pembayaran, dan tombol update.",
+  "version": "13.9.8",
+  "notes": "Tailwind dibangun otomatis. APK memakai kunci tanda tangan tetap.",
   "apkUrl": "https://github.com/cumabuatgameloh-lgtm/Lucu-Lucu-POS/releases/latest/download/Luculucu-POS.apk"
 }

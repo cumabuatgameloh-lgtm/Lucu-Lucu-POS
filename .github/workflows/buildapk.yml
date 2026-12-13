@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 jobs:
   build:
@@ -21,17 +22,16 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Simpan kunci tanda tangan APK (agar update bisa dipasang di atas versi lama)
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: luculucu-debug-keystore-v1
-
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
+
+      - name: Bangun Tailwind CSS dari index.html
+        run: |
+          npm ci
+          npm run build:css
 
       - name: Prepare web assets
         run: |
@@ -57,11 +57,35 @@ jobs:
 
       - name: Install Capacitor & Add Android Platform
         run: |
-          npm install
           if [ ! -d android ]; then
             npx cap add android
           fi
           npx cap sync android
+
+      - name: Pakai kunci tanda tangan tetap
+        run: |
+          cat >> android/app/build.gradle <<'EOF'
+
+          android {
+              signingConfigs {
+                  rilis {
+                      storeFile file("../../keystore/luculucu-release.p12")
+                      storePassword "luculucu2026"
+                      keyAlias "luculucu"
+                      keyPassword "luculucu2026"
+                      storeType "PKCS12"
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.rilis
+                  }
+              }
+          }
+          EOF
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "13.9.8"/' android/app/build.gradle
+          grep -n 'versionCode\|versionName' android/app/build.gradle | head -5
 
       - name: Configure Android Permissions & App Icon
         run: |
@@ -93,7 +117,7 @@ jobs:
           chmod +x gradlew
           for i in 1 2 3; do
             echo "Percobaan build ke-$i..."
-            if ./gradlew assembleDebug --no-daemon --max-workers=2; then
+            if ./gradlew assembleRelease --no-daemon --max-workers=2; then
               exit 0
             fi
             echo "Build gagal (kemungkinan Maven 429), menunggu 20 detik sebelum coba ulang..."
@@ -103,8 +127,25 @@ jobs:
 
       - name: Verify APK Output
         run: |
-          ls -lh android/app/build/outputs/apk/debug/app-debug.apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk Luculucu-POS.apk
+          ls -lh android/app/build/outputs/apk/release/app-release.apk
+          cp android/app/build/outputs/apk/release/app-release.apk Luculucu-POS.apk
+
+      - name: Simpan tailwind.css hasil build
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet -- libs/tailwind.css; then
+            echo "tailwind.css sudah sesuai index.html";
+            exit 0;
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add libs/tailwind.css
+          git commit -m "chore: bangun ulang tailwind.css dari index.html"
+          git push
+          curl -s -X POST -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/${{ github.repository }}/pages/builds || true
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
