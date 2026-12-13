@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#4338ca" />
-  <meta name="app-version" content="13.13.0" />
+  <meta name="app-version" content="13.14.0" />
   <meta name="app-build" content="0" />
   <meta name="app-build-time" content="" />
   <link rel="manifest" href="./manifest.json" />
@@ -791,8 +791,8 @@
               </div>
 
               <div>
-                <label class="text-xs text-slate-500 font-semibold">Logo Toko (Opsional)</label>
-                <p class="text-[11px] text-slate-400">Pakai gambar lebar (misalnya 3:1). Logo tercetak selebar kertas struk.</p>
+                <label class="text-xs text-slate-500 font-semibold">Logo Aplikasi (Opsional)</label>
+                <p class="text-[11px] text-slate-400">Logo hanya tampil di header aplikasi, tidak dicetak di struk.</p>
                 <div class="flex flex-wrap items-center gap-2 mt-1">
                   <label class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer">
                     Pilih Gambar Logo
@@ -4081,11 +4081,10 @@
           ? sale.items
           : [{ name: sale.summary || '-', qty: 1, price: sale.total || 0 }];
 
-        const finishRender = (logoImg) => {
+        const finishRender = () => {
           const lineH = 24;
-          const logoBlockH = logoImg ? 150 : 0;
           const itemStepH = tpl === 'ringkas' ? 28 : 48;
-          const estHeight = 250 + logoBlockH + items.length * itemStepH + (sale.note && tpl !== 'ringkas' ? 30 : 0) + (state.store.addr && tpl !== 'ringkas' ? 24 : 0);
+          const estHeight = 250 + items.length * itemStepH + (sale.note && tpl !== 'ringkas' ? 30 : 0) + (state.store.addr && tpl !== 'ringkas' ? 24 : 0);
           const canvas = document.createElement('canvas');
           canvas.width = canvasWidth;
           canvas.height = Math.max(320, estHeight);
@@ -4098,17 +4097,6 @@
           let y = 30;
           const hAlign = p.headerAlign || 'center';
           const fAlign = p.footerAlign || 'center';
-
-          if (logoImg) {
-            const maxW = canvasWidth - pad * 2;
-            const maxH = 130;
-            const ratio = Math.min(maxW / (logoImg.width || 1), maxH / (logoImg.height || 1));
-            const drawW = Math.max(1, Math.round((logoImg.width || 60) * ratio));
-            const drawH = Math.max(1, Math.round((logoImg.height || 60) * ratio));
-            const drawX = hAlign === 'left' ? pad : (hAlign === 'right' ? canvasWidth - pad - drawW : Math.round((canvasWidth - drawW) / 2));
-            ctx.drawImage(logoImg, drawX, y - 14, drawW, drawH);
-            y += drawH + 14;
-          }
 
           const fitText = (txt, maxWidth) => {
             let s = String(txt || '');
@@ -4195,101 +4183,16 @@
           canvas.toBlob((blob) => resolve(blob), 'image/jpeg', 0.95);
         };
 
-        if (p.logoDataUrl) {
-          const img = new Image();
-          img.onload = () => finishRender(img);
-          img.onerror = () => finishRender(null);
-          img.src = p.logoDataUrl;
-        } else {
-          finishRender(null);
-        }
+        finishRender();
       });
-    }
-
-    const receiptLogoRasterCache = { key: '', bytes: null };
-
-    function receiptHeaderWidthDots() {
-      const paper = (state.printer && state.printer.paperSize) || '58mm';
-      return paper === '80mm' ? 576 : 384;
-    }
-
-    function buildLogoRasterEscPos(img, maxWidthDots) {
-      const srcW = Math.max(1, img.width || 1);
-      const srcH = Math.max(1, img.height || 1);
-      let w = Math.max(8, maxWidthDots);
-      let h = Math.max(1, Math.round(w * srcH / srcW));
-      const maxH = Math.min(320, Math.round(maxWidthDots * 0.75));
-      if (h > maxH) {
-        h = maxH;
-        w = Math.max(8, Math.round(h * srcW / srcH));
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, w, h);
-      ctx.drawImage(img, 0, 0, w, h);
-      const pixels = ctx.getImageData(0, 0, w, h).data;
-      let lumSum = 0;
-      for (let i = 0; i < pixels.length; i += 4) {
-        lumSum += pixels[i] * 0.299 + pixels[i + 1] * 0.587 + pixels[i + 2] * 0.114;
-      }
-      const invert = (lumSum / (w * h)) < 110;
-      const bytesPerRow = Math.ceil(w / 8);
-      const data = new Uint8Array(bytesPerRow * h);
-      for (let y = 0; y < h; y += 1) {
-        for (let x = 0; x < w; x += 1) {
-          const i = (y * w + x) * 4;
-          const lum = pixels[i] * 0.299 + pixels[i + 1] * 0.587 + pixels[i + 2] * 0.114;
-          const dark = invert ? lum > 140 : lum < 140;
-          if (dark) data[y * bytesPerRow + (x >> 3)] |= (0x80 >> (x & 7));
-        }
-      }
-      const header = new Uint8Array([0x1D, 0x76, 0x30, 0x00, bytesPerRow & 0xFF, (bytesPerRow >> 8) & 0xFF, h & 0xFF, (h >> 8) & 0xFF]);
-      const out = new Uint8Array(header.length + data.length);
-      out.set(header, 0);
-      out.set(data, header.length);
-      return out;
-    }
-
-    function loadReceiptLogoImage() {
-      return new Promise((resolve) => {
-        const dataUrl = String((state.printer && state.printer.logoDataUrl) || '');
-        if (!dataUrl) { resolve(null); return; }
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
-        img.src = dataUrl;
-      });
-    }
-
-    async function getReceiptLogoRasterBytes() {
-      const dataUrl = String((state.printer && state.printer.logoDataUrl) || '');
-      if (!dataUrl) return null;
-      const maxW = receiptHeaderWidthDots();
-      const key = maxW + '|' + dataUrl;
-      if (receiptLogoRasterCache.key === key) return receiptLogoRasterCache.bytes;
-      const img = await loadReceiptLogoImage();
-      if (!img) return null;
-      const bytes = buildLogoRasterEscPos(img, maxW);
-      receiptLogoRasterCache.key = key;
-      receiptLogoRasterCache.bytes = bytes;
-      return bytes;
     }
 
     async function buildReceiptEscPosBytes(sale) {
       const enc = new TextEncoder();
       const body = enc.encode(buildReceiptPlainText(sale));
-      const hAlign = (state.printer && state.printer.headerAlign) || 'center';
-      const alignCmd = new Uint8Array([0x1B, 0x61, hAlign === 'left' ? 0x00 : (hAlign === 'right' ? 0x02 : 0x01)]);
-      const logo = await getReceiptLogoRasterBytes();
       const init = new Uint8Array([0x1B, 0x40, 0x1B, 0x61, 0x00]);
-      const resetAlign = new Uint8Array([0x1B, 0x61, 0x00, 0x0A]);
       const feed = new Uint8Array([0x0A, 0x0A, 0x0A, 0x0A]);
-      const parts = [init];
-      if (logo) parts.push(alignCmd, logo, resetAlign);
-      parts.push(body, feed);
+      const parts = [init, body, feed];
       const total = parts.reduce((n, p) => n + p.length, 0);
       const out = new Uint8Array(total);
       let offset = 0;
@@ -6429,8 +6332,6 @@
             shrink -= 0.15;
           }
           state.printer.logoDataUrl = dataUrl;
-          receiptLogoRasterCache.key = '';
-          receiptLogoRasterCache.bytes = null;
           saveLocal();
           syncHeaderStoreLogo();
           refreshPrinterPreview();
@@ -6442,8 +6343,6 @@
 
     function clearStoreLogo() {
       state.printer.logoDataUrl = '';
-      receiptLogoRasterCache.key = '';
-      receiptLogoRasterCache.bytes = null;
       saveLocal();
       syncHeaderStoreLogo();
       refreshPrinterPreview();
@@ -6466,7 +6365,6 @@
       const fAlign = p.footerAlign || 'center';
       const tpl = p.template || 'standar';
       const alignClass = (al) => al === 'left' ? 'text-left' : (al === 'right' ? 'text-right' : 'text-center');
-      const logoAlignStyle = hAlign === 'left' ? 'margin-right:auto;' : (hAlign === 'right' ? 'margin-left:auto;' : 'margin:0 auto;');
 
       const itemsHtml = Array.isArray(sale.items) && sale.items.length > 0
         ? sale.items.map(i => tpl === 'ringkas'
@@ -6477,7 +6375,6 @@
 
       return `
         <div class="${alignClass(hAlign)} border-b border-dashed pb-2">
-          ${p.logoDataUrl ? `<img src="${p.logoDataUrl}" alt="Logo" style="width:100%; height:auto; max-height:130px; object-fit:contain; display:block; ${logoAlignStyle} margin-bottom:4px;" />` : ''}
           <div class="font-bold text-sm">${escapeHtml(state.store.name)}</div>
           ${state.store.addr && tpl !== 'ringkas' ? `<div>${escapeHtml(state.store.addr)}</div>` : ''}
         </div>
