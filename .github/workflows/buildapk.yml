@@ -127,6 +127,16 @@ jobs:
           fi
           grep -n 'BLUETOOTH' "$MANIFEST" || true
 
+      - name: Pasang plugin cetak Bluetooth Classic (SPP)
+        run: |
+          set -e
+          APP_JAVA=android/app/src/main/java/com/valan/luculucupos
+          mkdir -p "$APP_JAVA/printer"
+          cp native/LuculucuPrinterPlugin.java "$APP_JAVA/printer/LuculucuPrinterPlugin.java"
+          rm -f "$APP_JAVA/MainActivity.kt"
+          cp native/MainActivity.java "$APP_JAVA/MainActivity.java"
+          ls -1 "$APP_JAVA" "$APP_JAVA/printer"
+
       - name: Siapkan kunci tanda tangan dari Secrets
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
