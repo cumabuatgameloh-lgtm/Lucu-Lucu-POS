@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#4338ca" />
-  <meta name="app-version" content="13.9.5" />
+  <meta name="app-version" content="13.9.6" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Luculucu by Valan - Pembukuan Toko & Jasa Digital (v13.9.5 APK Ready)</title>
+  <title>Luculucu by Valan - Pembukuan Toko & Jasa Digital (v13.9.6 APK Ready)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -334,6 +334,11 @@
                     <span>📷</span>
                     <span>Kamera</span>
                   </button>
+                  <label class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer transition">
+                    <span>📸</span>
+                    <span>Foto Langsung</span>
+                    <input type="file" id="buyItemCameraFile" accept="image/*" capture="environment" onchange="handleItemImageUpload(event, 'buy')" class="hidden" />
+                  </label>
                   <label class="inline-flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer transition">
                     <span>🖼️</span>
                     <span>Galeri</span>
@@ -501,6 +506,11 @@
                     <span>📷</span>
                     <span>Kamera</span>
                   </button>
+                  <label class="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer transition">
+                    <span>📸</span>
+                    <span>Foto Langsung</span>
+                    <input type="file" id="stockItemCameraFile" accept="image/*" capture="environment" onchange="handleItemImageUpload(event, 'stock')" class="hidden" />
+                  </label>
                   <label class="inline-flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer transition">
                     <span>🖼️</span>
                     <span>Galeri</span>
@@ -4976,9 +4986,21 @@
       }
     }
 
+    function openItemCamera(prefix) {
+      const camEl = document.getElementById(prefix === 'buy' ? 'buyItemCameraFile' : 'stockItemCameraFile');
+      if (camEl) {
+        camEl.value = '';
+        camEl.click();
+      } else {
+        openItemPhotoCamera(prefix);
+      }
+    }
+
     function clearItemImage(prefix) {
       const fileEl = document.getElementById(prefix === 'buy' ? 'buyItemImageFile' : 'stockItemImageFile');
+      const camEl = document.getElementById(prefix === 'buy' ? 'buyItemCameraFile' : 'stockItemCameraFile');
       if (fileEl) fileEl.value = '';
+      if (camEl) camEl.value = '';
       setItemImagePreview(prefix, '');
     }
 
@@ -5687,6 +5709,12 @@
         </div>
         <div class="${alignClass(fAlign)} pt-2 border-t border-dashed mt-2">${escapeHtml(state.store.footer)}</div>
       `;
+    }
+
+    function renderPrinterPreview() {
+      if (typeof refreshPrinterPreview === 'function') {
+        refreshPrinterPreview();
+      }
     }
 
     function refreshPrinterPreview() {
