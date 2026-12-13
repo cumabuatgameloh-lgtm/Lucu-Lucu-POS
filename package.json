@@ -1,0 +1,16 @@
+{
+  "name": "luculucu-pos",
+  "version": "1.0.0",
+  "description": "Luculucu POS - Kasir dan Pembukuan Toko",
+  "private": true,
+  "scripts": {
+    "build": "mkdir -p www && cp index.html www/index.html && if [ -f icon-512.png ]; then cp icon-512.png www/icon-512.png; fi"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}

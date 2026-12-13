@@ -1,0 +1,103 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Prepare web assets
+        run: |
+          mkdir -p www
+          if [ -f index.html ]; then
+            cp index.html www/index.html
+          else
+            echo "Error: File HTML utama tidak ditemukan."
+            exit 1
+          fi
+          if [ -f manifest.json ]; then
+            cp manifest.json www/manifest.json
+          fi
+          if [ -f icon-512.png ]; then
+            cp icon-512.png www/icon-512.png
+          fi
+          if [ -f icon-192.png ]; then
+            cp icon-192.png www/icon-192.png
+          fi
+          if [ -d libs ]; then
+            cp -r libs www/libs
+          fi
+
+      - name: Install Capacitor & Add Android Platform
+        run: |
+          npm install
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Configure Android Permissions & App Icon
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            if ! grep -q 'android.permission.CAMERA' "$MANIFEST"; then
+              sed -i 's/<application/<uses-permission android:name="android.permission.CAMERA" \/>\n    <application/' "$MANIFEST"
+            fi
+            if ! grep -q 'android.permission.INTERNET' "$MANIFEST"; then
+              sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET" \/>\n    <application/' "$MANIFEST"
+            fi
+            if ! grep -q 'android.hardware.camera' "$MANIFEST"; then
+              sed -i 's/<application/<uses-feature android:name="android.hardware.camera" android:required="false" \/>\n    <application/' "$MANIFEST"
+            fi
+          fi
+          if [ -f icon-512.png ]; then
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
+            for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+              mkdir -p "android/app/src/main/res/$dir"
+              cp icon-512.png "android/app/src/main/res/$dir/ic_launcher.png"
+              cp icon-512.png "android/app/src/main/res/$dir/ic_launcher_round.png"
+              cp icon-512.png "android/app/src/main/res/$dir/ic_launcher_foreground.png"
+            done
+          fi
+
+      - name: Build Debug APK (with Auto Retry for Maven 429)
+        run: |
+          cd android
+          chmod +x gradlew
+          for i in 1 2 3; do
+            echo "Percobaan build ke-$i..."
+            if ./gradlew assembleDebug --no-daemon --max-workers=2; then
+              exit 0
+            fi
+            echo "Build gagal (kemungkinan Maven 429), menunggu 20 detik sebelum coba ulang..."
+            sleep 20
+          done
+          exit 1
+
+      - name: Verify APK Output
+        run: |
+          ls -lh android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Luculucu-POS-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
