@@ -1,8 +1,8 @@
 {
-  "version": "13.11.0",
-  "build": 6,
-  "buildTime": "2026-12-13T14:02:19Z",
-  "buildTimeEpoch": 1797170539000,
-  "notes": "Gabung perbaikan bug dan fitur baru ke main",
+  "version": "13.12.0",
+  "build": 7,
+  "buildTime": "2026-12-13T14:41:05Z",
+  "buildTimeEpoch": 1797172865000,
+  "notes": "Merge branch 'freebuff/4a217abbee2aba9b0ecda9e4'",
   "apkUrl": "https://github.com/cumabuatgameloh-lgtm/Lucu-Lucu-POS/releases/latest/download/Luculucu-POS.apk"
 }
