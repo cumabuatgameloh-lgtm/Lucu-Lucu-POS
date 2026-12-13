@@ -129,7 +129,6 @@
       <div class="flex items-start justify-between gap-2.5">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 md:gap-2.5 flex-wrap">
-            <img id="headerStoreLogo" src="./icon-512.png" alt="Logo Toko" onerror="this.style.display='none'" class="w-8 h-8 md:w-10 md:h-10 rounded-xl object-contain bg-indigo-50 border border-indigo-100 p-0.5 shrink-0" />
             <h1 id="storeNameDisplay" class="text-lg sm:text-xl md:text-2xl font-extrabold text-indigo-700 tracking-tight truncate">Luculucu by Valan</h1>
             <span id="networkStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] md:text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 md:px-2.5 md:py-1 rounded-full font-semibold">
               <span id="networkStatusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -140,21 +139,24 @@
           <p id="syncStatusText" class="text-[11px] md:text-xs text-emerald-600 mt-0.5 truncate">Status Sinkronisasi: Siap (Data Lokal Aktif)</p>
         </div>
 
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="checkAndApplyOneClickUpdate(true)" title="Cek & Terapkan Update (1x Klik)" class="inline-flex items-center gap-1 bg-sky-50 hover:bg-sky-100 active:scale-95 text-sky-700 border border-sky-200 px-2.5 py-2 rounded-xl text-xs font-bold transition">
-            <span>↻</span>
-            <span>Update</span>
-          </button>
-          <button type="button" onclick="syncPushToSheets(true)" title="Kirim ke Google Sheets" class="md:hidden inline-flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 border border-indigo-200 px-2.5 py-2 rounded-xl text-xs font-bold transition">
-            <span>☁️</span>
-            <span>Sync</span>
-          </button>
-          <button type="button" id="mobileToolsToggleBtn" onclick="toggleHeaderTools()" title="Menu Cloud & Excel" aria-label="Menu Cloud dan Excel" class="md:hidden inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 px-2.5 py-2 rounded-xl text-xs font-bold transition">
-            <span>⋮</span>
-          </button>
-          <button type="button" onclick="switchTab('pengaturan')" title="Pengaturan" aria-label="Pengaturan" class="inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 p-2 rounded-xl transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          </button>
+        <div class="flex flex-col items-end gap-2 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="checkAndApplyOneClickUpdate(true)" title="Cek & Terapkan Update (1x Klik)" class="inline-flex items-center gap-1 bg-sky-50 hover:bg-sky-100 active:scale-95 text-sky-700 border border-sky-200 px-2.5 py-2 rounded-xl text-xs font-bold transition">
+              <span>↻</span>
+              <span>Update</span>
+            </button>
+            <button type="button" onclick="syncPushToSheets(true)" title="Kirim ke Google Sheets" class="md:hidden inline-flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 border border-indigo-200 px-2.5 py-2 rounded-xl text-xs font-bold transition">
+              <span>☁️</span>
+              <span>Sync</span>
+            </button>
+            <button type="button" id="mobileToolsToggleBtn" onclick="toggleHeaderTools()" title="Menu Cloud & Excel" aria-label="Menu Cloud dan Excel" class="md:hidden inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 px-2.5 py-2 rounded-xl text-xs font-bold transition">
+              <span>⋮</span>
+            </button>
+            <button type="button" onclick="switchTab('pengaturan')" title="Pengaturan" aria-label="Pengaturan" class="inline-flex items-center justify-center bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 p-2 rounded-xl transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </div>
+          <img id="headerStoreLogo" src="./icon-512.png" alt="Logo Toko" onerror="this.style.display='none'" class="w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-2xl object-contain bg-indigo-50/70 border border-indigo-200 p-1 shadow-xs shrink-0" />
         </div>
       </div>
 
@@ -328,8 +330,16 @@
               <div class="min-w-0 flex-1">
                 <label class="text-[11px] font-semibold text-slate-600 block mb-0.5">Gambar Barang (Opsional)</label>
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <input type="file" id="buyItemImageFile" accept="image/*" onchange="handleItemImageUpload(event, 'buy')" class="text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 max-w-full" />
-                  <button type="button" id="buyItemImageClearBtn" onclick="clearItemImage('buy')" class="hidden text-[11px] text-rose-600 hover:underline font-semibold">Hapus</button>
+                  <button type="button" onclick="openItemPhotoCamera('buy')" class="inline-flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">
+                    <span>📷</span>
+                    <span>Kamera</span>
+                  </button>
+                  <label class="inline-flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer transition">
+                    <span>🖼️</span>
+                    <span>Galeri</span>
+                    <input type="file" id="buyItemImageFile" accept="image/*" onchange="handleItemImageUpload(event, 'buy')" class="hidden" />
+                  </label>
+                  <button type="button" id="buyItemImageClearBtn" onclick="clearItemImage('buy')" class="hidden text-[11px] text-rose-600 hover:underline font-semibold ml-1">Hapus</button>
                 </div>
               </div>
               <input type="hidden" id="buyItemImageData" value="" />
@@ -487,8 +497,16 @@
               <div class="min-w-0 flex-1">
                 <label class="text-[11px] font-semibold text-slate-600 block mb-0.5">Gambar Barang (Opsional)</label>
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <input type="file" id="stockItemImageFile" accept="image/*" onchange="handleItemImageUpload(event, 'stock')" class="text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 max-w-full" />
-                  <button type="button" id="stockItemImageClearBtn" onclick="clearItemImage('stock')" class="hidden text-[11px] text-rose-600 hover:underline font-semibold">Hapus</button>
+                  <button type="button" onclick="openItemPhotoCamera('stock')" class="inline-flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">
+                    <span>📷</span>
+                    <span>Kamera</span>
+                  </button>
+                  <label class="inline-flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer transition">
+                    <span>🖼️</span>
+                    <span>Galeri</span>
+                    <input type="file" id="stockItemImageFile" accept="image/*" onchange="handleItemImageUpload(event, 'stock')" class="hidden" />
+                  </label>
+                  <button type="button" id="stockItemImageClearBtn" onclick="clearItemImage('stock')" class="hidden text-[11px] text-rose-600 hover:underline font-semibold ml-1">Hapus</button>
                 </div>
               </div>
               <input type="hidden" id="stockItemImageData" value="" />
@@ -1199,6 +1217,35 @@
         <input type="text" id="manualScanCode" placeholder="Ketik kode barcode manual..." class="border rounded-xl px-3 py-2 text-sm w-full" />
         <button type="button" onclick="handleScannedCode(document.getElementById('manualScanCode').value)" class="bg-slate-800 text-white px-3 py-2 rounded-xl text-sm">OK</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Kamera Langsung Foto Barang (WebView / APK Android Ready) -->
+  <div id="itemPhotoCameraModal" class="fixed inset-0 bg-black/75 backdrop-blur-[1px] hidden items-end md:items-center justify-center p-0 md:p-4 z-50 overflow-y-auto">
+    <div class="bg-white rounded-t-3xl md:rounded-2xl p-4 md:p-5 max-w-md w-full space-y-3 shadow-2xl max-h-[94vh] overflow-y-auto mobile-bottom-sheet">
+      <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto -mt-1 mb-1 md:hidden"></div>
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base text-slate-800">📷 Kamera Foto Barang</h3>
+        <button type="button" onclick="closeItemPhotoCamera()" class="text-sm font-semibold text-slate-500 hover:text-slate-700 px-2 py-1">Tutup ✕</button>
+      </div>
+      <div class="relative w-full rounded-2xl overflow-hidden bg-slate-900 aspect-square max-h-[340px] flex items-center justify-center">
+        <video id="itemPhotoVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <div id="itemPhotoCamLoading" class="absolute inset-0 flex items-center justify-center text-white text-xs bg-slate-900/80 px-4 text-center">Membuka kamera perangkat...</div>
+      </div>
+      <p id="itemPhotoCamMsg" class="text-xs text-rose-600 hidden"></p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="switchItemPhotoCameraFacing()" class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5">
+          <span>🔄</span>
+          <span>Ganti Kamera</span>
+        </button>
+        <button type="button" id="captureItemPhotoBtn" onclick="captureItemPhotoFromVideo()" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white py-2.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-sm">
+          <span>📸</span>
+          <span>Ambil Foto</span>
+        </button>
+      </div>
+      <button type="button" onclick="fallbackPickFromGallery()" class="w-full bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 py-2 rounded-xl text-xs font-semibold transition">
+        🖼️ Pilih dari Galeri Sebagai Cadangan
+      </button>
     </div>
   </div>
 
@@ -2062,6 +2109,7 @@
       }
 
       isPullingFromSheets = true;
+      let pullApplied = false;
       try {
         if (statusEl) {
           statusEl.className = 'text-[11px] md:text-xs text-amber-600 mt-0.5 truncate';
@@ -2099,12 +2147,13 @@
             return;
           }
           applySheetsMapToState(data.sheets);
-          renderAll();
+          pullApplied = true;
+          try { renderAll(); } catch (renderErr) { console.warn('Render warning after pull:', renderErr); }
           if (statusEl) {
             statusEl.className = 'text-[11px] md:text-xs text-emerald-600 mt-0.5 truncate';
             statusEl.textContent = 'Status Sinkronisasi: Terupdate (' + new Date().toLocaleTimeString('id-ID') + ')';
           }
-          updateNetworkAndSyncBadge();
+          try { updateNetworkAndSyncBadge(); } catch (e) {}
           if (notify) alert('Data berhasil ditarik dari Google Sheets!');
         } else if (data && data.ok && Array.isArray(data.rows)) {
           if (data.rows.length < 2 && localHasData) {
@@ -2117,23 +2166,33 @@
             return;
           }
           rowsToState(data.rows);
-          renderAll();
+          pullApplied = true;
+          try { renderAll(); } catch (renderErr) { console.warn('Render warning after pull:', renderErr); }
           if (statusEl) {
             statusEl.className = 'text-[11px] md:text-xs text-emerald-600 mt-0.5 truncate';
             statusEl.textContent = 'Status Sinkronisasi: Terupdate (' + new Date().toLocaleTimeString('id-ID') + ')';
           }
-          updateNetworkAndSyncBadge();
+          try { updateNetworkAndSyncBadge(); } catch (e) {}
           if (notify) alert('Data berhasil ditarik dari Google Sheets!');
         } else {
           throw new Error('Format data Sheets tidak sesuai');
         }
       } catch (err) {
-        if (statusEl) {
-          statusEl.className = 'text-[11px] md:text-xs text-rose-600 mt-0.5 truncate';
-          statusEl.textContent = 'Status Sinkronisasi: Gagal tarik data (' + (err.message || 'Cek koneksi/URL') + ')';
+        if (pullApplied) {
+          if (statusEl) {
+            statusEl.className = 'text-[11px] md:text-xs text-emerald-600 mt-0.5 truncate';
+            statusEl.textContent = 'Status Sinkronisasi: Terupdate (' + new Date().toLocaleTimeString('id-ID') + ')';
+          }
+          try { updateNetworkAndSyncBadge(); } catch (e) {}
+          if (notify) alert('Data berhasil ditarik dari Google Sheets!');
+        } else {
+          if (statusEl) {
+            statusEl.className = 'text-[11px] md:text-xs text-rose-600 mt-0.5 truncate';
+            statusEl.textContent = 'Status Sinkronisasi: Gagal tarik data (' + (err.message || 'Cek koneksi/URL') + ')';
+          }
+          updateNetworkAndSyncBadge();
+          if (notify) alert('Gagal menarik data dari Sheets: ' + err.message);
         }
-        updateNetworkAndSyncBadge();
-        if (notify) alert('Gagal menarik data dari Sheets: ' + err.message);
       } finally {
         isPullingFromSheets = false;
       }
@@ -4923,6 +4982,126 @@
       setItemImagePreview(prefix, '');
     }
 
+    let itemPhotoCameraContext = 'stock';
+    let itemPhotoCameraStream = null;
+    let itemPhotoCameraFacing = 'environment';
+
+    function stopItemPhotoCameraStream() {
+      if (itemPhotoCameraStream) {
+        try {
+          itemPhotoCameraStream.getTracks().forEach(track => track.stop());
+        } catch (e) {}
+        itemPhotoCameraStream = null;
+      }
+      const videoEl = document.getElementById('itemPhotoVideo');
+      if (videoEl) {
+        try { videoEl.srcObject = null; } catch (e) {}
+      }
+    }
+
+    async function startItemPhotoCameraStream() {
+      const videoEl = document.getElementById('itemPhotoVideo');
+      const loadingEl = document.getElementById('itemPhotoCamLoading');
+      const msgEl = document.getElementById('itemPhotoCamMsg');
+      if (msgEl) {
+        msgEl.textContent = '';
+        msgEl.classList.add('hidden');
+      }
+      if (loadingEl) loadingEl.classList.remove('hidden');
+
+      stopItemPhotoCameraStream();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (loadingEl) loadingEl.classList.add('hidden');
+        if (msgEl) {
+          msgEl.textContent = 'Kamera langsung tidak didukung di browser/WebView ini. Silakan gunakan tombol "Pilih dari Galeri Sebagai Cadangan".';
+          msgEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      try {
+        let stream = null;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: itemPhotoCameraFacing }, width: { ideal: 1280 }, height: { ideal: 1280 } },
+            audio: false
+          });
+        } catch (primaryErr) {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        }
+        itemPhotoCameraStream = stream;
+        if (videoEl) {
+          videoEl.srcObject = stream;
+          await videoEl.play().catch(() => {});
+        }
+        if (loadingEl) loadingEl.classList.add('hidden');
+      } catch (err) {
+        if (loadingEl) loadingEl.classList.add('hidden');
+        if (msgEl) {
+          msgEl.textContent = 'Gagal membuka kamera (' + (err.message || 'Izin kamera ditolak') + '). Gunakan tombol "Pilih dari Galeri Sebagai Cadangan" di bawah.';
+          msgEl.classList.remove('hidden');
+        }
+      }
+    }
+
+    async function openItemPhotoCamera(prefix) {
+      itemPhotoCameraContext = prefix === 'buy' ? 'buy' : 'stock';
+      itemPhotoCameraFacing = 'environment';
+      const modal = document.getElementById('itemPhotoCameraModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      await startItemPhotoCameraStream();
+    }
+
+    function closeItemPhotoCamera() {
+      stopItemPhotoCameraStream();
+      const modal = document.getElementById('itemPhotoCameraModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function switchItemPhotoCameraFacing() {
+      itemPhotoCameraFacing = itemPhotoCameraFacing === 'environment' ? 'user' : 'environment';
+      await startItemPhotoCameraStream();
+    }
+
+    function captureItemPhotoFromVideo() {
+      const videoEl = document.getElementById('itemPhotoVideo');
+      const msgEl = document.getElementById('itemPhotoCamMsg');
+      if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) {
+        if (msgEl) {
+          msgEl.textContent = 'Kamera belum siap. Tunggu gambar tampil atau pilih dari galeri.';
+          msgEl.classList.remove('hidden');
+        }
+        return;
+      }
+      const maxDim = 320;
+      const vw = videoEl.videoWidth;
+      const vh = videoEl.videoHeight;
+      const side = Math.min(vw, vh);
+      const sx = Math.max(0, Math.floor((vw - side) / 2));
+      const sy = Math.max(0, Math.floor((vh - side) / 2));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = maxDim;
+      canvas.height = maxDim;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(videoEl, sx, sy, side, side, 0, 0, maxDim, maxDim);
+      const compressed = canvas.toDataURL('image/jpeg', 0.78);
+      setItemImagePreview(itemPhotoCameraContext, compressed);
+      closeItemPhotoCamera();
+    }
+
+    function fallbackPickFromGallery() {
+      const targetPrefix = itemPhotoCameraContext;
+      closeItemPhotoCamera();
+      const fileInp = document.getElementById(targetPrefix === 'buy' ? 'buyItemImageFile' : 'stockItemImageFile');
+      if (fileInp) fileInp.click();
+    }
+
     function handleItemImageUpload(event, prefix) {
       const file = event?.target?.files?.[0];
       if (!file) return;
@@ -5003,10 +5182,24 @@
       }).join('');
     }
 
+    function syncHeaderStoreLogo() {
+      const headerLogo = document.getElementById('headerStoreLogo');
+      if (!headerLogo) return;
+      const customLogo = String(state?.printer?.logoDataUrl || '').trim();
+      if (customLogo) {
+        headerLogo.src = customLogo;
+        headerLogo.style.display = '';
+      } else {
+        headerLogo.src = './icon-512.png';
+        headerLogo.style.display = '';
+      }
+    }
+
     function renderAll() {
       document.getElementById('storeNameDisplay').textContent = state.store.name;
       document.getElementById('storeSubDisplay').textContent = state.store.sub;
       document.title = `${state.store.name} - Pembukuan Toko & Jasa Digital`;
+      syncHeaderStoreLogo();
 
       renderCategoryUI();
       renderUnitUI();
@@ -5434,6 +5627,7 @@
           ctx.drawImage(img, 0, 0, w, h);
           state.printer.logoDataUrl = canvas.toDataURL('image/jpeg', 0.8);
           saveLocal();
+          syncHeaderStoreLogo();
           refreshPrinterPreview();
         };
         img.src = e.target.result;
@@ -5444,6 +5638,7 @@
     function clearStoreLogo() {
       state.printer.logoDataUrl = '';
       saveLocal();
+      syncHeaderStoreLogo();
       refreshPrinterPreview();
     }
 
