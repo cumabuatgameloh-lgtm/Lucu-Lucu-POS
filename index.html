@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#4338ca" />
-  <meta name="app-version" content="13.19.0" />
+  <meta name="app-version" content="13.20.0" />
   <meta name="app-build" content="0" />
   <meta name="app-build-time" content="" />
   <link rel="manifest" href="./manifest.json" />
@@ -99,6 +99,8 @@
       <input type="password" inputmode="numeric" maxlength="6" id="lockPinInput" placeholder="PIN" onkeydown="if(event.key==='Enter'){event.preventDefault(); unlockApp();}" class="border-2 border-indigo-200 focus:border-indigo-600 focus:outline-none rounded-xl px-3 py-2.5 text-center text-lg font-mono tracking-widest w-full" />
       <p id="lockPinMsg" class="text-xs text-rose-600 font-semibold text-center hidden"></p>
       <button type="button" onclick="unlockApp()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-sm font-bold">Buka</button>
+      <button type="button" id="lockBioBtn" onclick="unlockWithBiometric()" class="w-full hidden bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-sm font-bold">Buka dengan Sidik Jari</button>
+      <button type="button" id="lockEnrollBioBtn" onclick="enrollBiometric()" class="w-full hidden text-xs text-indigo-700 font-semibold hover:underline">Aktifkan buka dengan sidik jari</button>
       <button type="button" onclick="forgotPinReset()" class="w-full text-[11px] text-slate-500 hover:underline">Lupa PIN? Hapus data di HP ini</button>
     </div>
   </div>
@@ -1276,6 +1278,9 @@
   </div>
 
   <!-- Modal Scanner -->
+  <div id="scanFlashOverlay" class="pointer-events-none fixed inset-0 bg-white opacity-0 z-[90] transition-opacity duration-150"></div>
+  <div id="suggestPopup" class="hidden fixed z-[200] bg-white border border-slate-200 rounded-xl shadow-xl max-h-48 overflow-y-auto text-sm"></div>
+
   <div id="scannerModal" class="fixed inset-0 bg-black/60 backdrop-blur-[1px] hidden items-end md:items-center justify-center p-0 md:p-4 z-50 overflow-y-auto">
     <div class="bg-white rounded-t-3xl md:rounded-2xl p-4 md:p-5 max-w-md w-full space-y-3 shadow-2xl max-h-[94vh] overflow-y-auto mobile-bottom-sheet">
       <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto -mt-1 mb-1 md:hidden"></div>
@@ -1286,6 +1291,7 @@
       <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-900 min-h-[220px] flex items-center justify-center text-white text-xs">Memuat kamera...</div>
       <div id="scannerControls" class="flex flex-wrap gap-2">
         <select id="cameraSelect" onchange="startLiveCamera(this.value)" class="border rounded-xl px-2 py-1.5 text-xs flex-1 hidden"></select>
+        <button type="button" id="torchBtn" onclick="toggleScannerTorch()" class="hidden bg-amber-500 hover:bg-amber-600 text-white px-3 py-2 rounded-xl text-xs font-semibold">Flash Mati</button>
         <button type="button" onclick="startLiveCamera()" class="bg-emerald-600 text-white px-3 py-2 rounded-xl text-xs font-semibold flex-1">Mulai / Ulang Kamera Live</button>
       </div>
       <p id="scannerMsg" class="text-xs text-rose-600 hidden"></p>
@@ -1918,8 +1924,117 @@
       const inp = document.getElementById('lockPinInput');
       if (inp) inp.value = '';
       setLockMsg('');
+      refreshBiometricOptions();
       setTimeout(() => { if (inp) inp.focus(); }, 100);
     }
+
+    // ==== BUKA DENGAN SIDIK JARI (BIOMETRIK) ====
+    const BIO_CRED_KEY = 'bukutoko_bio_cred_id';
+
+    function bioNativeAvailable() {
+      try {
+        return !!(window.LuculucuBiometric && window.LuculucuBiometric.isAvailable && window.LuculucuBiometric.isAvailable());
+      } catch (e) { return false; }
+    }
+
+    function bioWebAuthnSupported() {
+      return !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.get && navigator.credentials.create && window.isSecureContext);
+    }
+
+    function bioBase64Url(bytes) {
+      let s = '';
+      bytes.forEach(b => { s += String.fromCharCode(b); });
+      return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function bioBytesFromBase64Url(str) {
+      const pad = '='.repeat((4 - (str.length % 4)) % 4);
+      const raw = atob(String(str).replace(/-/g, '+').replace(/_/g, '/') + pad);
+      const out = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+      return out;
+    }
+
+    async function bioPlatformAvailable() {
+      if (!bioWebAuthnSupported()) return false;
+      try { return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch (e) { return false; }
+    }
+
+    async function refreshBiometricOptions() {
+      const btn = document.getElementById('lockBioBtn');
+      const enroll = document.getElementById('lockEnrollBioBtn');
+      if (!btn || !enroll) return;
+      const native = bioNativeAvailable();
+      const credId = localStorage.getItem(BIO_CRED_KEY) || '';
+      const platform = native ? false : await bioPlatformAvailable();
+      const canOpen = native || (platform && !!credId);
+      btn.classList.toggle('hidden', !canOpen);
+      enroll.classList.toggle('hidden', native || !platform || !!credId);
+    }
+
+    function unlockWithBiometric() {
+      if (bioNativeAvailable()) {
+        setLockMsg('');
+        try {
+          window.LuculucuBiometric.authenticate();
+        } catch (e) {
+          setLockMsg('Sidik jari tidak tersedia. Pakai PIN.');
+        }
+        return;
+      }
+      const credId = localStorage.getItem(BIO_CRED_KEY) || '';
+      if (!credId || !bioWebAuthnSupported()) return setLockMsg('Aktifkan sidik jari dulu atau pakai PIN.');
+      setLockMsg('');
+      navigator.credentials.get({
+        publicKey: {
+          challenge: crypto.getRandomValues(new Uint8Array(32)),
+          rpId: location.hostname,
+          allowCredentials: [{ id: bioBytesFromBase64Url(credId), type: 'public-key' }],
+          userVerification: 'required',
+          timeout: 60000
+        }
+      }).then(() => {
+        completeUnlock();
+      }).catch(() => {
+        setLockMsg('Sidik jari tidak cocok atau dibatalkan. Pakai PIN.');
+      });
+    }
+
+    async function enrollBiometric() {
+      const inp = document.getElementById('lockPinInput');
+      const pin = String(inp?.value || '').trim();
+      if (!pin || hashPin(pin, state.pinSalt) !== state.pinHash) {
+        setLockMsg('Masukkan PIN yang benar dulu, lalu tekan "Aktifkan buka dengan sidik jari".');
+        if (inp) inp.focus();
+        return;
+      }
+      if (!(await bioPlatformAvailable())) return setLockMsg('Perangkat ini tidak punya sensor sidik jari untuk browser.');
+      try {
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            challenge: crypto.getRandomValues(new Uint8Array(32)),
+            rp: { name: 'Luculucu POS', id: location.hostname },
+            user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'pemilik', displayName: 'Pemilik Toko' },
+            pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+            timeout: 60000,
+            attestation: 'none'
+          }
+        });
+        localStorage.setItem(BIO_CRED_KEY, bioBase64Url(new Uint8Array(cred.rawId)));
+        if (inp) inp.value = '';
+        setLockMsg('');
+        await refreshBiometricOptions();
+        alert('Sidik jari aktif. Berikutnya Anda bisa membuka aplikasi dengan sidik jari.');
+      } catch (e) {
+        setLockMsg('Gagal mengaktifkan sidik jari. Coba lagi.');
+      }
+    }
+
+    window.onBiometricResult = function (ok, msg) {
+      if (ok) completeUnlock();
+      else setLockMsg(msg || 'Sidik jari gagal. Pakai PIN.');
+    };
 
     function setLockMsg(text) {
       const msg = document.getElementById('lockPinMsg');
@@ -1937,6 +2052,11 @@
         if (inp) { inp.value = ''; inp.focus(); }
         return;
       }
+      completeUnlock();
+    }
+
+    function completeUnlock() {
+      const inp = document.getElementById('lockPinInput');
       const el = document.getElementById('lockScreen');
       el.classList.add('hidden');
       el.classList.remove('flex');
@@ -5742,10 +5862,81 @@
     }
 
     // SCANNER
+    let scanTorchOn = false;
+    let scanTorchAvailable = false;
+    let scanAudioCtx = null;
+
+    function initScanAudio() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!scanAudioCtx) scanAudioCtx = new AC();
+        if (scanAudioCtx.state === 'suspended') scanAudioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playScanBeep() {
+      try {
+        initScanAudio();
+        if (!scanAudioCtx) return;
+        const osc = scanAudioCtx.createOscillator();
+        const gain = scanAudioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.value = 1900;
+        gain.gain.setValueAtTime(0.18, scanAudioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, scanAudioCtx.currentTime + 0.09);
+        osc.connect(gain);
+        gain.connect(scanAudioCtx.destination);
+        osc.start();
+        osc.stop(scanAudioCtx.currentTime + 0.1);
+      } catch (e) {}
+    }
+
+    function flashOnScan() {
+      const ov = document.getElementById('scanFlashOverlay');
+      if (!ov) return;
+      ov.classList.remove('opacity-0');
+      ov.classList.add('opacity-80');
+      setTimeout(() => { ov.classList.remove('opacity-80'); ov.classList.add('opacity-0'); }, 110);
+    }
+
+    function resetScannerTorch() {
+      scanTorchOn = false;
+      scanTorchAvailable = false;
+      const btn = document.getElementById('torchBtn');
+      if (btn) { btn.classList.add('hidden'); btn.textContent = 'Flash Mati'; }
+    }
+
+    async function detectScannerTorch() {
+      const btn = document.getElementById('torchBtn');
+      if (!btn) return;
+      let caps = null;
+      try { caps = (html5Qr && typeof html5Qr.getRunningTrackCapabilities === 'function') ? html5Qr.getRunningTrackCapabilities() : null; } catch (e) { caps = null; }
+      scanTorchAvailable = !!(caps && caps.torch);
+      scanTorchOn = false;
+      btn.textContent = 'Flash Mati';
+      btn.classList.toggle('hidden', !scanTorchAvailable);
+    }
+
+    async function toggleScannerTorch() {
+      if (!html5Qr || !scanTorchAvailable) return alert('Flash tidak didukung kamera ini.');
+      const next = !scanTorchOn;
+      try {
+        await html5Qr.applyVideoConstraints({ advanced: [{ torch: next }] });
+        scanTorchOn = next;
+        const btn = document.getElementById('torchBtn');
+        if (btn) btn.textContent = next ? 'Flash Nyala' : 'Flash Mati';
+      } catch (e) {
+        alert('Gagal mengatur flash kamera.');
+      }
+    }
+
     async function openScanner(ctx) {
       scanContext = ctx;
       document.getElementById('scannerMsg').classList.add('hidden');
       document.getElementById('manualScanCode').value = '';
+      resetScannerTorch();
+      initScanAudio();
       document.getElementById('scannerModal').classList.remove('hidden');
       document.getElementById('scannerModal').classList.add('flex');
       await startLiveCamera();
@@ -5780,6 +5971,7 @@
             handleScannedCode(decoded);
           });
         }
+        await detectScannerTorch();
       } catch (e) {
         msgEl.textContent = 'Kamera live butuh izin kamera atau HTTPS/WebView yang mengizinkan kamera. Gunakan tombol "Ambil Foto / Pilih Gambar Barcode" atau ketik manual di bawah.';
         msgEl.classList.remove('hidden');
@@ -5807,8 +5999,10 @@
 
     function closeScanner() {
       if (html5Qr) {
+        try { if (scanTorchOn) html5Qr.applyVideoConstraints({ advanced: [{ torch: false }] }); } catch (e) {}
         try { html5Qr.stop(); } catch (e) {}
       }
+      resetScannerTorch();
       document.getElementById('scannerModal').classList.add('hidden');
       document.getElementById('scannerModal').classList.remove('flex');
     }
@@ -5816,6 +6010,8 @@
     function handleScannedCode(code) {
       const clean = String(code || '').trim();
       if (!clean) return;
+      playScanBeep();
+      flashOnScan();
       closeScanner();
       if (scanContext === 'sale') addByBarcode(clean);
       else if (scanContext === 'stock') {
@@ -7804,12 +8000,198 @@ function doPost(e) {
       }
     });
 
+    // ==== SARAN KATA SAAT MENGETIK DI KOLOM ISIAN ====
+    const SUGGEST_WORDS_KEY = 'bukutoko_suggest_words';
+    const SUGGEST_INPUT_MAP = {
+      buySupplier: 'supplier', itemSupplier: 'supplier',
+      buyItemName: 'barang', itemName: 'barang',
+      newCategoryInput: 'kategori',
+      newUnitInput: 'satuan', itemUnitBesar: 'satuan',
+      payCustomerInput: 'pelanggan', editSaleCustomer: 'pelanggan',
+      kasDesc: 'catatan', payNoteInput: 'catatan', returReasonInput: 'catatan',
+      transferNote: 'catatan', cashCloseNote: 'catatan', opnameNote: 'catatan', editSaleSummary: 'catatan'
+    };
+    let suggestItems = [];
+    let suggestIdx = -1;
+    let suggestInput = null;
+    let suggestPool = '';
+
+    function suggestHistory() {
+      try { return JSON.parse(localStorage.getItem(SUGGEST_WORDS_KEY) || '{}') || {}; } catch (e) { return {}; }
+    }
+
+    function rememberSuggestion(pool, value) {
+      const val = String(value || '').trim();
+      if (!val) return;
+      const h = suggestHistory();
+      const arr = Array.isArray(h[pool]) ? h[pool] : [];
+      const i = arr.findIndex(x => String(x).toLowerCase() === val.toLowerCase());
+      if (i !== -1) arr.splice(i, 1);
+      arr.unshift(val);
+      h[pool] = arr.slice(0, 20);
+      try { localStorage.setItem(SUGGEST_WORDS_KEY, JSON.stringify(h)); } catch (e) {}
+    }
+
+    function getSuggestPoolEntries(pool) {
+      const out = [];
+      const add = v => { if (typeof v === 'string' && v.trim()) out.push(v.trim()); };
+      const stock = Array.isArray(state.stock) ? state.stock : [];
+      const purchases = Array.isArray(state.purchases) ? state.purchases : [];
+      const sales = Array.isArray(state.sales) ? state.sales : [];
+      const debts = Array.isArray(state.debts) ? state.debts : [];
+      const cash = Array.isArray(state.cash) ? state.cash : [];
+      if (pool === 'supplier') {
+        stock.forEach(s => add(s.supplier));
+        purchases.forEach(p => add(p.supplier));
+        debts.forEach(d => add(d.supplier));
+      } else if (pool === 'barang') {
+        stock.forEach(s => add(s.name));
+        purchases.forEach(p => add(p.itemName || p.name));
+      } else if (pool === 'kategori') {
+        stock.forEach(s => add(s.category));
+        (Array.isArray(state.categories) ? state.categories : []).forEach(add);
+      } else if (pool === 'satuan') {
+        stock.forEach(s => { add(s.unit); add(s.unitBesar); });
+        (Array.isArray(state.units) ? state.units : []).forEach(add);
+      } else if (pool === 'pelanggan') {
+        sales.forEach(s => add(s.customer));
+        debts.forEach(d => add(d.customer));
+      } else if (pool === 'catatan') {
+        ['Barang rusak', 'Salah beli', 'Batal', 'Ongkir paket', 'Setor tunai ke QRIS', 'Tarik tunai'].forEach(add);
+        cash.forEach(c => add(c.desc));
+        sales.forEach(s => add(s.note));
+        purchases.forEach(p => add(p.note));
+      }
+      return out;
+    }
+
+    function getSuggestionsFor(pool, query) {
+      const set = new Set();
+      (suggestHistory()[pool] || []).forEach(v => set.add(String(v)));
+      getSuggestPoolEntries(pool).forEach(v => set.add(v));
+      const q = String(query || '').trim().toLowerCase();
+      let list = Array.from(set).filter(v => v.toLowerCase() !== q);
+      if (q) list = list.filter(v => v.toLowerCase().includes(q));
+      list.sort((a, b) => {
+        const sa = a.toLowerCase().startsWith(q) ? 0 : 1;
+        const sb = b.toLowerCase().startsWith(q) ? 0 : 1;
+        return sa - sb || a.length - b.length || a.localeCompare(b);
+      });
+      return list.slice(0, 8);
+    }
+
+    function hideSuggestions() {
+      const pop = document.getElementById('suggestPopup');
+      if (pop) pop.classList.add('hidden');
+      suggestItems = [];
+      suggestIdx = -1;
+      suggestInput = null;
+    }
+
+    function highlightSuggestion() {
+      const pop = document.getElementById('suggestPopup');
+      if (!pop) return;
+      Array.from(pop.children).forEach((el, i) => {
+        el.classList.toggle('bg-indigo-50', i === suggestIdx);
+      });
+    }
+
+    function pickSuggestion(i) {
+      const val = suggestItems[i];
+      const inp = suggestInput;
+      const pool = suggestPool;
+      if (val === undefined || !inp) return;
+      inp.value = val;
+      rememberSuggestion(pool, val);
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      inp.dispatchEvent(new Event('change', { bubbles: true }));
+      if (document.activeElement !== inp) inp.focus();
+      hideSuggestions();
+    }
+
+    function showSuggestions(inp, pool) {
+      const pop = document.getElementById('suggestPopup');
+      if (!pop || !inp) return;
+      const items = getSuggestionsFor(pool, inp.value);
+      if (!items.length || inp.value.trim().toLowerCase() === items[0].toLowerCase() && items.length === 1) {
+        hideSuggestions();
+        return;
+      }
+      suggestInput = inp;
+      suggestPool = pool;
+      suggestItems = items;
+      suggestIdx = -1;
+      pop.innerHTML = items.map((v, i) => `<div data-i="${i}" class="px-3 py-2 hover:bg-indigo-50 cursor-pointer border-b border-slate-100 last:border-0 truncate">${escapeHtml(v)}</div>`).join('');
+      pop.classList.remove('hidden');
+      const r = inp.getBoundingClientRect();
+      pop.style.width = Math.max(r.width, 180) + 'px';
+      pop.style.left = Math.min(r.left, Math.max(4, window.innerWidth - Math.max(r.width, 180) - 8)) + 'px';
+      pop.style.top = (r.bottom + 4) + 'px';
+      const h = pop.offsetHeight;
+      if (r.bottom + 4 + h > window.innerHeight - 8) {
+        pop.style.top = Math.max(8, r.top - h - 4) + 'px';
+      }
+      Array.from(pop.children).forEach(el => {
+        el.addEventListener('pointerdown', ev => {
+          ev.preventDefault();
+          pickSuggestion(Number(el.getAttribute('data-i')));
+        });
+      });
+    }
+
+    function attachSmartSuggestions() {
+      const pop = document.getElementById('suggestPopup');
+      if (pop && !pop.dataset.bound) {
+        pop.dataset.bound = '1';
+        pop.addEventListener('pointerdown', ev => ev.preventDefault());
+      }
+      Object.keys(SUGGEST_INPUT_MAP).forEach(id => {
+        const inp = document.getElementById(id);
+        if (!inp || inp.dataset.suggestBound) return;
+        inp.dataset.suggestBound = '1';
+        inp.setAttribute('autocomplete', 'off');
+        const pool = SUGGEST_INPUT_MAP[id];
+        const show = () => showSuggestions(inp, pool);
+        inp.addEventListener('input', show);
+        inp.addEventListener('focus', show);
+        inp.addEventListener('change', () => rememberSuggestion(pool, inp.value));
+        inp.addEventListener('blur', () => setTimeout(() => { if (suggestInput === inp) hideSuggestions(); }, 160));
+        inp.addEventListener('keydown', ev => {
+          const popEl = document.getElementById('suggestPopup');
+          if (!popEl || popEl.classList.contains('hidden') || suggestInput !== inp) return;
+          if (ev.key === 'ArrowDown') {
+            ev.preventDefault();
+            suggestIdx = Math.min(suggestIdx + 1, suggestItems.length - 1);
+            highlightSuggestion();
+          } else if (ev.key === 'ArrowUp') {
+            ev.preventDefault();
+            suggestIdx = Math.max(suggestIdx - 1, 0);
+            highlightSuggestion();
+          } else if (ev.key === 'Enter') {
+            ev.preventDefault();
+            pickSuggestion(suggestIdx >= 0 ? suggestIdx : 0);
+          } else if (ev.key === 'Escape') {
+            hideSuggestions();
+          }
+        });
+      });
+      if (!window.__suggestScrollBound) {
+        window.__suggestScrollBound = true;
+        window.addEventListener('scroll', ev => {
+          const popEl = document.getElementById('suggestPopup');
+          if (popEl && !popEl.classList.contains('hidden') && ev.target !== popEl) hideSuggestions();
+        }, true);
+        window.addEventListener('resize', hideSuggestions);
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       // 1. Utamakan data lokal (localStorage) langsung saat aplikasi dibuka
       loadLocal();
       initSecurity();
       updateNetworkAndSyncBadge();
       renderAll();
+      attachSmartSuggestions();
 
       const statusEl = document.getElementById('syncStatusText');
       const hasPending = localStorage.getItem(PENDING_SYNC_KEY) === '1';

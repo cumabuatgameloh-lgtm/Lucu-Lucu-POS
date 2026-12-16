@@ -146,6 +146,22 @@ jobs:
           cp native/MainActivity.java "$APP_JAVA/MainActivity.java"
           ls -1 "$APP_JAVA" "$APP_JAVA/printer"
 
+      - name: Pasang plugin buka dengan sidik jari (biometrik)
+        run: |
+          set -e
+          APP_JAVA=android/app/src/main/java/com/valan/luculucupos
+          cp native/LuculucuBiometricBridge.java "$APP_JAVA/LuculucuBiometricBridge.java"
+          GRADLE=android/app/build.gradle
+          if [ -f "$GRADLE" ] && ! grep -q 'androidx.biometric:biometric' "$GRADLE"; then
+            sed -i '0,/^dependencies {/s//dependencies {\n    implementation "androidx.biometric:biometric:1.1.0"/' "$GRADLE"
+          fi
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          if [ -f "$MANIFEST" ] && ! grep -q 'USE_BIOMETRIC' "$MANIFEST"; then
+            sed -i 's|<application|<uses-permission android:name="android.permission.USE_BIOMETRIC" />\n    <application|' "$MANIFEST"
+          fi
+          grep -n 'biometric' "$GRADLE" || true
+          grep -n 'USE_BIOMETRIC' "$MANIFEST" || true
+
       - name: Siapkan kunci tanda tangan dari Secrets
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
