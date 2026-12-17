@@ -1,0 +1,1 @@
+Versi 13.20.0: buka aplikasi terkunci dengan sidik jari, bunyi dan flash saat scan kamera, serta saran kata di kolom isian.

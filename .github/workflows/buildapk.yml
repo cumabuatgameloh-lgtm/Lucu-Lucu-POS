@@ -16,6 +16,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -44,15 +46,33 @@ jobs:
           echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
           echo "build_no=$BUILD_NO" >> "$GITHUB_OUTPUT"
           echo "build_time=$BUILD_TIME" >> "$GITHUB_OUTPUT"
-          APP_VERSION="$APP_VERSION" BUILD_NO="$BUILD_NO" BUILD_TIME="$BUILD_TIME" node -e '
+          # Catatan rilis: pakai release-notes.txt bila ada (dihapus otomatis setelah dipakai).
+          # Bila tidak ada, pakai baris pertama pesan commit yang bukan pesan merge.
+          # Bila pesan commit hanya berisi merge, pakai commit fitur terakhir sebelum merge.
+          NOTES=""
+          if [ -s release-notes.txt ]; then
+            NOTES=$(head -n 1 release-notes.txt | sed 's/[[:space:]]*$//')
+          fi
+          if [ -z "$NOTES" ]; then
+            NOTES=$(printf '%s\n' "$COMMIT_MSG" | awk 'NF && $0 !~ /^Merge / {print; exit}')
+            NOTES=$(printf '%s' "$NOTES" | sed 's/[[:space:]]*$//')
+          fi
+          if [ -z "$NOTES" ]; then
+            NOTES=$(git log -1 --no-merges --format=%s --invert-grep --grep='^chore: perbarui tailwind\.css' || true)
+          fi
+          if [ -z "$NOTES" ]; then
+            NOTES="Perbaikan dan pembaruan aplikasi"
+          fi
+          echo "Catatan rilis: $NOTES"
+          APP_VERSION="$APP_VERSION" BUILD_NO="$BUILD_NO" BUILD_TIME="$BUILD_TIME" NOTES="$NOTES" node -e '
             const fs = require("fs");
-            const notes = String(process.env.COMMIT_MSG || "").split("\n").find(l => l.trim()) || "";
+            const notes = String(process.env.NOTES || "").trim();
             const info = {
               version: process.env.APP_VERSION,
               build: Number(process.env.BUILD_NO),
               buildTime: process.env.BUILD_TIME,
               buildTimeEpoch: Date.parse(process.env.BUILD_TIME),
-              notes: notes.trim(),
+              notes: notes,
               apkUrl: process.env.APK_URL
             };
             fs.writeFileSync("version.json", JSON.stringify(info, null, 2) + "\n");
@@ -254,7 +274,15 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if git diff --quiet -- libs/tailwind.css version.json; then
+          CHANGED=0
+          if ! git diff --quiet -- libs/tailwind.css version.json; then
+            CHANGED=1
+          fi
+          if git ls-files --error-unmatch release-notes.txt >/dev/null 2>&1; then
+            git rm -q release-notes.txt
+            CHANGED=1
+          fi
+          if [ "$CHANGED" = "0" ]; then
             echo "tailwind.css & version.json sudah sesuai";
             exit 0;
           fi
