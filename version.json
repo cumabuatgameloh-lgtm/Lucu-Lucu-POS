@@ -1,8 +1,8 @@
 {
   "version": "13.20.0",
-  "build": 15,
-  "buildTime": "2026-12-16T16:44:45Z",
-  "buildTimeEpoch": 1797439485000,
-  "notes": "Merge https://github.com/cumabuatgameloh-lgtm/Lucu-Lucu-POS",
+  "build": 16,
+  "buildTime": "2026-12-17T00:05:47Z",
+  "buildTimeEpoch": 1797465947000,
+  "notes": "Versi 13.20.0: buka aplikasi terkunci dengan sidik jari, bunyi dan flash saat scan kamera, serta saran kata di kolom isian.",
   "apkUrl": "https://github.com/cumabuatgameloh-lgtm/Lucu-Lucu-POS/releases/latest/download/Luculucu-POS.apk"
 }
