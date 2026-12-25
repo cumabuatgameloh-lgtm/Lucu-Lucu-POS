@@ -1,1 +1,0 @@
-Versi 13.23.0: fitur Laporan Penjualan Harian di tab Rekap, pilih tanggal, lihat ringkasan omzet, modal, laba, rincian metode bayar dan daftar transaksi hari itu, lalu cetak atau simpan PDF. Termasuk Pinjam Kas internal (talangan) di Hutang Piutang, isi saldo agen digital, transfer dompet ke Saldo Agen Digital, dan pelunasan serta cicilan hutang/piutang.
