@@ -1,1 +1,0 @@
-Versi 13.25.0: Export Excel kini menyertakan sheet Tutup_Kasir (No, Tanggal, Jam, KasSistem, UangFisik, Selisih, Catatan).

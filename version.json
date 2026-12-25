@@ -1,8 +1,8 @@
 {
-  "version": "13.23.0",
-  "build": 17,
-  "buildTime": "2026-12-25T07:04:33Z",
-  "buildTimeEpoch": 1798182273000,
-  "notes": "Versi 13.23.0: fitur Laporan Penjualan Harian di tab Rekap, pilih tanggal, lihat ringkasan omzet, modal, laba, rincian metode bayar dan daftar transaksi hari itu, lalu cetak atau simpan PDF. Termasuk Pinjam Kas internal (talangan) di Hutang Piutang, isi saldo agen digital, transfer dompet ke Saldo Agen Digital, dan pelunasan serta cicilan hutang/piutang.",
+  "version": "13.25.0",
+  "build": 18,
+  "buildTime": "2026-12-25T08:01:24Z",
+  "buildTimeEpoch": 1798185684000,
+  "notes": "Versi 13.25.0: Export Excel kini menyertakan sheet Tutup_Kasir (No, Tanggal, Jam, KasSistem, UangFisik, Selisih, Catatan).",
   "apkUrl": "https://github.com/cumabuatgameloh-lgtm/Lucu-Lucu-POS/releases/latest/download/Luculucu-POS.apk"
 }
