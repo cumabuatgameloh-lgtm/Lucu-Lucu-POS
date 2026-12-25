@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#4338ca" />
-  <meta name="app-version" content="13.20.0" />
+  <meta name="app-version" content="13.21.0" />
   <meta name="app-build" content="0" />
   <meta name="app-build-time" content="" />
   <link rel="manifest" href="./manifest.json" />
@@ -574,13 +574,14 @@
         <div class="bg-white p-4 rounded-2xl shadow-sm border-l-4 border-indigo-600">
           <p id="kasLabelBersih" class="text-xs text-slate-500">Total Nominal Kas</p>
           <p id="kasTotalBersih" class="text-lg md:text-xl font-extrabold text-indigo-700 mt-1">Rp 0</p>
-          <p id="kasSaldoDompetSub" class="text-[11px] text-slate-400 mt-0.5">Saldo Tunai + QRIS: Rp 0</p>
+          <p id="kasSaldoDompetSub" class="text-[11px] text-slate-400 mt-0.5">Saldo Tunai + QRIS + Agen Digital: Rp 0</p>
         </div>
       </div>
       <div class="bg-white p-4 rounded-2xl shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h2 class="font-bold text-base">Catat Kas Masuk / Keluar (Termasuk Ongkos Kirim)</h2>
           <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openDepositModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold">+ Isi Saldo</button>
             <button type="button" onclick="openWalletTransferModal()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-xl text-xs font-semibold">⇄ Transfer Dompet</button>
           </div>
         </div>
@@ -594,6 +595,7 @@
           <select id="kasWallet" class="border rounded-xl px-3 py-2 text-sm">
             <option value="Kas (Tunai)">Kas (Tunai)</option>
             <option value="QRIS">QRIS</option>
+            <option value="Saldo Agen Digital">Saldo Agen Digital</option>
           </select>
           <button type="button" onclick="saveCashEntry()" class="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-3 py-2 text-sm font-semibold md:col-span-5">Simpan Buku Kas</button>
         </div>
@@ -615,6 +617,7 @@
             <option value="ALL">Semua Dompet</option>
             <option value="Kas (Tunai)">Kas (Tunai)</option>
             <option value="QRIS">QRIS</option>
+            <option value="Saldo Agen Digital">Saldo Agen Digital</option>
           </select>
           <div class="flex gap-1.5">
             <input type="month" id="filterCashMonth" onchange="renderAll()" class="border rounded-xl px-2.5 py-1.5 text-xs bg-white w-full" />
@@ -637,7 +640,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="font-bold text-base">Buku Hutang & Piutang</h2>
-            <p class="text-xs text-slate-500">Pilih dompet pelunasan sebelum mengubah status menjadi Lunas.</p>
+            <p class="text-xs text-slate-500">Klik Cicil untuk bayar sebagian, atau ubah status ke Lunas untuk melunasi sisa. Semua pembayaran masuk Buku Kas.</p>
           </div>
           <div class="flex items-center gap-2">
             <label class="text-xs font-semibold text-slate-600">Dompet Pelunasan:</label>
@@ -997,6 +1000,7 @@
         <input type="number" id="digModal" placeholder="Modal Saldo Terpotong (Rp)" class="border rounded-xl px-3 py-2.5 text-sm" />
         <input type="number" id="digPrice" placeholder="Harga Jual ke Pembeli (Rp)" class="border rounded-xl px-3 py-2.5 text-sm" />
         <div class="flex gap-2 sm:col-span-2">
+          <button type="button" onclick="openDepositModal()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl px-4 py-2.5 text-sm font-semibold whitespace-nowrap">+ Isi Saldo</button>
           <button type="button" onclick="openPaymentModal('digital')" class="w-full bg-pink-600 hover:bg-pink-700 text-white rounded-xl px-4 py-2.5 text-sm font-bold">Bayar</button>
         </div>
       </div>
@@ -1236,6 +1240,7 @@
         <select id="transferFromWallet" class="border rounded-xl px-3 py-2 text-sm w-full mt-1">
           <option value="Kas (Tunai)">Kas (Tunai)</option>
           <option value="QRIS">QRIS</option>
+          <option value="Saldo Agen Digital">Saldo Agen Digital</option>
         </select>
       </div>
       <div>
@@ -1243,6 +1248,7 @@
         <select id="transferToWallet" class="border rounded-xl px-3 py-2 text-sm w-full mt-1">
           <option value="QRIS">QRIS</option>
           <option value="Kas (Tunai)">Kas (Tunai)</option>
+          <option value="Saldo Agen Digital">Saldo Agen Digital</option>
         </select>
       </div>
       <div>
@@ -1264,15 +1270,82 @@
   <div id="depositModal" class="fixed inset-0 bg-black/60 backdrop-blur-[1px] hidden items-end md:items-center justify-center p-0 md:p-4 z-50 overflow-y-auto">
     <div class="bg-white rounded-t-3xl md:rounded-2xl p-4 md:p-5 max-w-md w-full space-y-3 shadow-xl mobile-bottom-sheet">
       <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto -mt-1 mb-1 md:hidden"></div>
-      <h3 class="font-bold text-lg">Isi Saldo Agen Digital</h3>
-      <input type="number" id="depositAmount" placeholder="Nominal Isi Saldo (Rp)" class="border rounded-xl px-3 py-2 text-sm w-full" />
-      <select id="depositSource" class="border rounded-xl px-3 py-2 text-sm w-full">
-        <option value="Kas (Tunai)">Sumber Dana: Kas (Tunai)</option>
-        <option value="QRIS">Sumber Dana: QRIS</option>
-      </select>
+      <h3 id="depositModalTitle" class="font-bold text-lg">Isi Saldo Agen Digital</h3>
+      <p class="text-[11px] text-slate-500">Uang pindah dari Kas/QRIS ke Saldo Agen Digital. Tercatat di Buku Kas dan Riwayat Pembelian.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-xs text-slate-500">Tanggal</label>
+          <input type="date" id="depositDate" class="border rounded-xl px-3 py-2 text-sm w-full mt-1" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-500">Nominal Isi Saldo (Rp)</label>
+          <input type="number" id="depositAmount" placeholder="Contoh: 100000" class="border rounded-xl px-3 py-2 text-sm w-full mt-1" />
+        </div>
+      </div>
+      <div>
+        <label class="text-xs text-slate-500">Sumber Dana</label>
+        <select id="depositSource" class="border rounded-xl px-3 py-2 text-sm w-full mt-1">
+          <option value="Kas (Tunai)">Sumber Dana: Kas (Tunai)</option>
+          <option value="QRIS">Sumber Dana: QRIS</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-xs text-slate-500">Nama Agen / Supplier</label>
+          <input type="text" id="depositAgen" placeholder="Opsional" class="border rounded-xl px-3 py-2 text-sm w-full mt-1" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-500">No. Referensi</label>
+          <input type="text" id="depositRef" placeholder="Opsional" class="border rounded-xl px-3 py-2 text-sm w-full mt-1" />
+        </div>
+      </div>
+      <div>
+        <label class="text-xs text-slate-500">Biaya Admin / Top-up (Rp)</label>
+        <input type="number" id="depositAdminFee" placeholder="0" class="border rounded-xl px-3 py-2 text-sm w-full mt-1" />
+        <p class="text-[10px] text-slate-400 mt-1">Biaya admin dicatat terpisah sebagai pengeluaran biasa.</p>
+      </div>
+      <div>
+        <label class="text-xs text-slate-500">Catatan</label>
+        <input type="text" id="depositNote" placeholder="Opsional" class="border rounded-xl px-3 py-2 text-sm w-full mt-1" />
+      </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeDepositModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100">Batal</button>
-        <button type="button" onclick="saveDeposit()" class="px-4 py-2 rounded-xl text-sm bg-indigo-600 text-white font-semibold">Simpan Deposit</button>
+        <button type="button" id="depositSaveBtn" onclick="saveDeposit()" class="px-4 py-2 rounded-xl text-sm bg-indigo-600 text-white font-semibold">Simpan Deposit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cicil / Bayar Hutang Piutang -->
+  <div id="debtPayModal" class="fixed inset-0 bg-black/60 backdrop-blur-[1px] hidden items-end md:items-center justify-center p-0 md:p-4 z-50 overflow-y-auto">
+    <div class="bg-white rounded-t-3xl md:rounded-2xl p-4 md:p-5 max-w-md w-full space-y-3 shadow-xl mobile-bottom-sheet">
+      <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto -mt-1 mb-1 md:hidden"></div>
+      <h3 class="font-bold text-lg">Cicil / Bayar Hutang Piutang</h3>
+      <div id="debtPayInfo" class="text-xs text-slate-600 bg-slate-50 rounded-xl p-3 space-y-1"></div>
+      <input type="hidden" id="debtPayIndex" value="" />
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-xs text-slate-500">Tanggal</label>
+          <input type="date" id="debtPayDate" class="border rounded-xl px-3 py-2 text-sm w-full mt-1" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-500">Nominal (Rp)</label>
+          <input type="number" id="debtPayAmount" placeholder="Nominal bayar" class="border rounded-xl px-3 py-2 text-sm w-full mt-1" />
+        </div>
+      </div>
+      <div>
+        <label class="text-xs text-slate-500">Dompet</label>
+        <select id="debtPayWallet" class="border rounded-xl px-3 py-2 text-sm w-full mt-1">
+          <option value="Kas (Tunai)">Kas (Tunai)</option>
+          <option value="QRIS">QRIS</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-xs text-slate-500">Catatan (Opsional)</label>
+        <input type="text" id="debtPayNote" placeholder="Contoh: Cicilan pertama" class="border rounded-xl px-3 py-2 text-sm w-full mt-1" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeDebtPayModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100">Batal</button>
+        <button type="button" onclick="saveDebtPayment()" class="px-4 py-2 rounded-xl text-sm bg-indigo-600 text-white font-semibold">Simpan Pembayaran</button>
       </div>
     </div>
   </div>
@@ -2570,7 +2643,7 @@
       rows.push(['dompet_saldo', 3, todayStr(), 'dompet', 'Saldo Agen Digital', '', '', 0, state.wallets.agen, 0, 0, '', '', '']);
       state.stock.forEach((s, i) => rows.push(['master_stok', i + 1, cleanDate(s.tanggal), s.category, s.name, s.unit, s.barcode || '', s.qty, s.modal, s.price, 0, '', s.sku || '', '']));
       state.sales.forEach((s, i) => rows.push(['penjualan', i + 1, cleanDate(s.date), s.kind, s.summary, '', '', getSaleTotalQty(s), s.modalTotal, s.total, 0, s.payMethod, '', JSON.stringify(s)]));
-      state.purchases.forEach((p, i) => rows.push(['pembelian', p.id || (i + 1), cleanDate(p.date), 'Kulakan', p.itemName, p.unit, p.barcode || '', p.qty, p.modalUnit, 0, p.ongkir, p.payMethod, p.payMethod === 'Hutang' ? 'Belum Lunas' : 'Lunas', JSON.stringify(p)]));
+      state.purchases.forEach((p, i) => rows.push(['pembelian', p.id || (i + 1), cleanDate(p.date), p.kind === 'deposit' ? 'Deposit' : 'Kulakan', p.itemName, p.unit, p.barcode || '', p.qty, p.modalUnit, 0, p.ongkir, p.payMethod, p.payMethod === 'Hutang' ? 'Belum Lunas' : 'Lunas', JSON.stringify(p)]));
       state.cash.forEach((c, i) => rows.push(['buku_kas', i + 1, cleanDate(c.date), c.type, c.desc, '', '', 0, c.amount, 0, 0, c.wallet, '', '']));
       state.debts.forEach((d, i) => rows.push(['hutang_piutang', d.id || (i + 1), cleanDate(d.date), d.type, d.name, '', '', 0, d.amount, 0, 0, '', d.status, JSON.stringify(d)]));
       return rows;
@@ -3533,24 +3606,96 @@
     }
 
     // DEPOSIT
-    function openDepositModal() {
-      document.getElementById('depositAmount').value = '';
-      document.getElementById('depositModal').classList.remove('hidden');
-      document.getElementById('depositModal').classList.add('flex');
+    let editingDepositId = '';
+    const DEPOSIT_AGEN_LABEL = 'Saldo Agen Digital';
+
+    function openDepositModal(editId = '') {
+      editingDepositId = editId || '';
+      const p = editingDepositId ? state.purchases.find(x => String(x.id) === String(editingDepositId) && x.kind === 'deposit') : null;
+      document.getElementById('depositModalTitle').textContent = p ? 'Edit Isi Saldo Agen Digital' : 'Isi Saldo Agen Digital';
+      document.getElementById('depositSaveBtn').textContent = p ? 'Simpan Perubahan Deposit' : 'Simpan Deposit';
+      document.getElementById('depositDate').value = p ? cleanDate(p.date) : todayStr();
+      document.getElementById('depositAmount').value = p ? Number(p.unitPrice || p.total || 0) : '';
+      document.getElementById('depositSource').value = p && p.payMethod === 'QRIS' ? 'QRIS' : 'Kas (Tunai)';
+      document.getElementById('depositAdminFee').value = p ? Number(p.ongkir || 0) : '';
+      document.getElementById('depositAgen').value = p ? (p.depositAgen || '') : '';
+      document.getElementById('depositRef').value = p ? (p.ref || '') : '';
+      document.getElementById('depositNote').value = p ? (p.note || '') : '';
+      const m = document.getElementById('depositModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
     }
     function closeDepositModal() {
+      editingDepositId = '';
       document.getElementById('depositModal').classList.add('hidden');
       document.getElementById('depositModal').classList.remove('flex');
+    }
+    function revertDepositEffect(p) {
+      if (!p || p.kind !== 'deposit') return;
+      const amt = Number(p.unitPrice || p.total || 0);
+      const fee = Number(p.ongkir || 0);
+      const srcKey = walletKeyFromLabel(p.payMethod || 'Kas (Tunai)');
+      state.wallets.agen = Number(state.wallets.agen || 0) - amt;
+      state.wallets[srcKey] = Number(state.wallets[srcKey] || 0) + amt + fee;
+      state.cash = state.cash.filter(c => String(c.depositId || '') !== String(p.id));
     }
     function saveDeposit() {
       const amt = Number(document.getElementById('depositAmount').value || 0);
       const src = document.getElementById('depositSource').value;
+      const fee = Math.max(0, Number(document.getElementById('depositAdminFee').value || 0));
+      const dateVal = document.getElementById('depositDate').value || todayStr();
+      const agen = document.getElementById('depositAgen').value.trim();
+      const ref = document.getElementById('depositRef').value.trim();
+      const note = document.getElementById('depositNote').value.trim();
       if (amt <= 0) return alert('Masukkan nominal deposit valid.');
-      if (!confirmWalletMinus(src === 'Kas (Tunai)' ? 'tunai' : 'qris', amt, 'isi saldo agen digital')) return;
-      if (src === 'Kas (Tunai)') state.wallets.tunai = Number(state.wallets.tunai || 0) - amt;
-      else state.wallets.qris = Number(state.wallets.qris || 0) - amt;
+      const srcKey = walletKeyFromLabel(src);
+      const prev = editingDepositId ? state.purchases.find(x => String(x.id) === String(editingDepositId) && x.kind === 'deposit') : null;
+      const availExtra = prev && prev.payMethod === src ? (Number(prev.unitPrice || 0) + Number(prev.ongkir || 0)) : 0;
+      const bal = Number(state.wallets[srcKey] || 0) + availExtra;
+      if (amt + fee > bal) {
+        const ok = confirm(`Saldo ${src} sekarang ${rp(bal)}, sedangkan isi saldo ini butuh ${rp(amt + fee)}.\n\nSaldo akan menjadi MINUS ${rp(bal - amt - fee)}.\n\nTetap lanjutkan?`);
+        if (!ok) return;
+      }
+      if (prev) {
+        revertDepositEffect(prev);
+        const pIdx = state.purchases.indexOf(prev);
+        if (pIdx !== -1) state.purchases.splice(pIdx, 1);
+      }
+      state.wallets[srcKey] = Number(state.wallets[srcKey] || 0) - (amt + fee);
       state.wallets.agen = Number(state.wallets.agen || 0) + amt;
-      state.cash.unshift({ id: generateUniqueId(), date: todayStr(), type: 'Keluar', desc: 'Isi Saldo Agen Digital', amount: amt, wallet: src });
+      const depId = prev ? prev.id : generateUniqueId();
+      const descParts = ['Isi Saldo Agen Digital'];
+      if (agen) descParts.push(agen);
+      if (ref) descParts.push('Ref: ' + ref);
+      if (note) descParts.push(note);
+      const desc = descParts.join(' - ');
+      state.cash.unshift({ id: generateUniqueId(), depositId: depId, date: dateVal, type: 'Masuk', desc, amount: amt, wallet: DEPOSIT_AGEN_LABEL, ref, note, isTransfer: true });
+      state.cash.unshift({ id: generateUniqueId(), depositId: depId, date: dateVal, type: 'Keluar', desc, amount: amt, wallet: src, ref, note, isTransfer: true });
+      if (fee > 0) {
+        state.cash.unshift({ id: generateUniqueId(), depositId: depId, date: dateVal, type: 'Keluar', desc: `Biaya admin isi saldo${agen ? ' (' + agen + ')' : ''}`, amount: fee, wallet: src });
+      }
+      state.purchases.unshift({
+        id: depId,
+        kind: 'deposit',
+        date: dateVal,
+        supplier: agen || 'Agen Digital',
+        itemName: ref ? `Isi Saldo (Ref: ${ref})` : 'Isi Saldo Agen Digital',
+        category: 'Saldo/Deposit',
+        barcode: '',
+        qty: 1,
+        unit: 'deposit',
+        unitPrice: amt,
+        ongkir: fee,
+        modalUnit: amt,
+        totalCost: amt,
+        sellPrice: 0,
+        total: amt,
+        payMethod: src,
+        depositAgen: agen,
+        ref,
+        note
+      });
+      logAudit('Deposit', `${agen || 'Agen Digital'} - ${rp(amt)}${fee ? ' + admin ' + rp(fee) : ''} (${src})`);
       closeDepositModal();
       renderAll();
       syncPushToSheets();
@@ -3733,6 +3878,21 @@
     }
 
     // Konfirmasi bila saldo dompet akan menjadi minus
+    function walletKeyFromLabel(label) {
+      if (label === 'QRIS' || label === 'Transfer Bank') return 'qris';
+      if (label === 'Saldo Agen Digital') return 'agen';
+      return 'tunai';
+    }
+    function walletLabelFromKey(key) {
+      if (key === 'qris') return 'QRIS';
+      if (key === 'agen') return 'Saldo Agen Digital';
+      return 'Kas (Tunai)';
+    }
+    function isCashTransfer(c) {
+      if (!c) return false;
+      if (c.isTransfer) return true;
+      return /^(Transfer ke|Transfer dari|Isi Saldo Agen Digital)/.test(String(c.desc || ''));
+    }
     function confirmWalletMinus(walletKey, amount, purpose) {
       const bal = Number(state.wallets[walletKey] || 0);
       const nominal = Number(amount || 0);
@@ -3917,10 +4077,7 @@
             (sale.id && String(d.saleId) === String(sale.id))
           );
           if (dIdx !== -1) {
-            if (state.debts[dIdx].status === 'Lunas') {
-              const wField = state.debts[dIdx].settledWallet === 'QRIS' ? 'qris' : 'tunai';
-              state.wallets[wField] = Number(state.wallets[wField] || 0) - Number(state.debts[dIdx].amount || 0);
-            }
+            revertDebtBeforeRemove(state.debts[dIdx]);
             state.debts.splice(dIdx, 1);
           }
           delete sale.debtId;
@@ -4299,6 +4456,7 @@
     function editPurchase(idx) {
       const p = state.purchases[idx];
       if (!p) return;
+      if (p.kind === 'deposit') { openDepositModal(p.id); return; }
       if (p.id === undefined || p.id === null || p.id === '') {
         p.id = generateUniqueId();
       }
@@ -4373,12 +4531,7 @@
           dIdx = state.debts.findIndex(d => d.type === 'Hutang' && d.name === p.supplier && (Number(d.amount) === netRemainingTotal || Number(d.amount) === originalTotalBeforeReturn));
         }
         if (dIdx !== -1) {
-          const debtRec = state.debts[dIdx];
-          if (debtRec.status === 'Lunas') {
-            const wField = debtRec.settledWallet === 'QRIS' ? 'qris' : 'tunai';
-            const paidDebtAmt = Number(debtRec.amount || 0) > 0 ? Number(debtRec.amount || 0) : netRemainingTotal;
-            state.wallets[wField] = Number(state.wallets[wField] || 0) + paidDebtAmt;
-          }
+          revertDebtBeforeRemove(state.debts[dIdx], netRemainingTotal);
           state.debts.splice(dIdx, 1);
         }
       }
@@ -4416,6 +4569,13 @@
     function deletePurchase(idx, silent = false) {
       const p = state.purchases[idx];
       if (!p) return;
+      if (p.kind === 'deposit') {
+        if (!silent && !confirm(`Hapus catatan isi saldo "${p.itemName}" sebesar ${rp(p.unitPrice || p.total || 0)}? Saldo dompet dan Buku Kas terkait akan dikembalikan.`)) return;
+        revertDepositEffect(p);
+        state.purchases.splice(idx, 1);
+        if (!silent) { renderAll(); syncPushToSheets(); }
+        return;
+      }
       if (!silent && !confirm(`Hapus riwayat pembelian "${p.itemName}" (${p.qty} ${p.unit})? Stok dan saldo/hutang terkait akan disesuaikan.`)) return;
 
       revertPurchaseEffect(p);
@@ -4870,15 +5030,15 @@
       const note = document.getElementById('transferNote').value.trim();
       if (fromW === toW) return alert('Dompet asal dan tujuan harus berbeda.');
       if (amt <= 0) return alert('Masukkan nominal transfer yang valid.');
-      const fromKey = fromW === 'Kas (Tunai)' ? 'tunai' : 'qris';
-      const toKey = toW === 'Kas (Tunai)' ? 'tunai' : 'qris';
+      const fromKey = walletKeyFromLabel(fromW);
+      const toKey = walletKeyFromLabel(toW);
       if (!confirmWalletMinus(fromKey, amt, 'transfer dompet ini')) return;
       state.wallets[fromKey] = Number(state.wallets[fromKey] || 0) - amt;
       state.wallets[toKey] = Number(state.wallets[toKey] || 0) + amt;
       const suffix = note ? ` (${note})` : '';
       const nowDate = todayStr();
-      state.cash.unshift({ id: generateUniqueId(), date: nowDate, type: 'Masuk', desc: `Transfer dari ${fromW}${suffix}`, amount: amt, wallet: toW });
-      state.cash.unshift({ id: generateUniqueId(), date: nowDate, type: 'Keluar', desc: `Transfer ke ${toW}${suffix}`, amount: amt, wallet: fromW });
+      state.cash.unshift({ id: generateUniqueId(), date: nowDate, type: 'Masuk', desc: `Transfer dari ${fromW}${suffix}`, amount: amt, wallet: toW, isTransfer: true });
+      state.cash.unshift({ id: generateUniqueId(), date: nowDate, type: 'Keluar', desc: `Transfer ke ${toW}${suffix}`, amount: amt, wallet: fromW, isTransfer: true });
       closeWalletTransferModal();
       renderAll();
       syncPushToSheets();
@@ -4891,13 +5051,13 @@
       const amount = Number(document.getElementById('kasAmount').value || 0);
       const wallet = document.getElementById('kasWallet').value;
       if (!desc || amount <= 0) return alert('Lengkapi keterangan dan nominal.');
+      const walletKey = walletKeyFromLabel(wallet);
 
-      if (type === 'Keluar' && !confirmWalletMinus(wallet === 'Kas (Tunai)' ? 'tunai' : 'qris', amount, 'pengeluaran kas ini')) return;
+      if (type === 'Keluar' && !confirmWalletMinus(walletKey, amount, 'pengeluaran kas ini')) return;
 
       state.cash.unshift({ id: generateUniqueId(), date: todayStr(), type, desc, amount, wallet });
       const delta = type === 'Masuk' ? amount : -amount;
-      if (wallet === 'Kas (Tunai)') state.wallets.tunai = Number(state.wallets.tunai || 0) + delta;
-      else state.wallets.qris = Number(state.wallets.qris || 0) + delta;
+      state.wallets[walletKey] = Number(state.wallets[walletKey] || 0) + delta;
 
       document.getElementById('kasDesc').value = '';
       document.getElementById('kasAmount').value = '';
@@ -4916,31 +5076,161 @@
       return `<span class="ml-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold ${cls}">${escapeHtml(text)}</span>`;
     }
 
+    function debtPayments(d) {
+      return Array.isArray(d && d.payments) ? d.payments : [];
+    }
+    function debtPaidAmount(d) {
+      return debtPayments(d).reduce((a, p) => a + Number(p.amount || 0), 0);
+    }
+    function debtOriginalAmount(d) {
+      if (!d) return 0;
+      return Number(d.originalAmount !== undefined ? d.originalAmount : (Number(d.amount || 0) + debtPaidAmount(d)));
+    }
+    function debtPaymentsHtml(d) {
+      const pays = debtPayments(d);
+      if (!pays.length) return '';
+      return `<div class="mt-1 space-y-0.5 text-[11px] text-slate-500">${pays.map(p => `<div>${cleanDate(p.date)} • ${escapeHtml(p.wallet || 'Kas (Tunai)')} • ${rp(p.amount)}${p.note ? ' • ' + escapeHtml(p.note) : ''}</div>`).join('')}</div>`;
+    }
+
+    // Catat satu pembayaran/cicilan hutang atau piutang ke dompet dan Buku Kas.
+    function applyDebtPayment(d, payment) {
+      if (!d) return null;
+      const amt = Number(payment.amount || 0);
+      const label = payment.wallet || 'Kas (Tunai)';
+      const wKey = walletKeyFromLabel(label);
+      if (d.type === 'Hutang') state.wallets[wKey] = Number(state.wallets[wKey] || 0) - amt;
+      else state.wallets[wKey] = Number(state.wallets[wKey] || 0) + amt;
+      if (!Array.isArray(d.payments)) d.payments = [];
+      if (d.originalAmount === undefined) d.originalAmount = Number(d.amount || 0);
+      const isInstallment = d.payments.length > 0;
+      const cashId = generateUniqueId();
+      const rec = { id: generateUniqueId(), cashId, date: payment.date || todayStr(), amount: amt, wallet: label, note: payment.note || '' };
+      const descBase = d.type === 'Hutang'
+        ? (isInstallment ? `Cicilan Hutang (${d.name})` : `Pembayaran Hutang (${d.name})`)
+        : (isInstallment ? `Cicilan Piutang (${d.name})` : `Pembayaran Piutang (${d.name})`);
+      state.cash.unshift({
+        id: cashId,
+        debtId: d.id || '',
+        debtPaymentId: rec.id,
+        date: rec.date,
+        type: d.type === 'Hutang' ? 'Keluar' : 'Masuk',
+        desc: rec.note ? `${descBase} - ${rec.note}` : descBase,
+        amount: amt,
+        wallet: label
+      });
+      d.payments.push(rec);
+      d.amount = Math.max(0, Number(d.amount || 0) - amt);
+      if (d.amount <= 0) { d.status = 'Lunas'; d.settledWallet = label; }
+      else { d.status = 'Belum Lunas'; }
+      return rec;
+    }
+
+    // Batalkan satu pembayaran: kembalikan dompet dan hapus baris kasnya.
+    function reverseDebtPayment(d, payment, updateDebt = true) {
+      if (!d || !payment) return;
+      const amt = Number(payment.amount || 0);
+      const wKey = walletKeyFromLabel(payment.wallet || 'Kas (Tunai)');
+      if (d.type === 'Hutang') state.wallets[wKey] = Number(state.wallets[wKey] || 0) + amt;
+      else state.wallets[wKey] = Number(state.wallets[wKey] || 0) - amt;
+      const cIdx = state.cash.findIndex(c =>
+        (payment.cashId && String(c.id) === String(payment.cashId)) ||
+        (payment.id && c.debtPaymentId && String(c.debtPaymentId) === String(payment.id))
+      );
+      if (cIdx !== -1) state.cash.splice(cIdx, 1);
+      if (updateDebt) d.amount = Number(d.amount || 0) + amt;
+    }
+
+    function reverseAllDebtPayments(d) {
+      if (!d) return;
+      debtPayments(d).slice().reverse().forEach(p => reverseDebtPayment(d, p));
+      if (Array.isArray(d.payments)) d.payments = [];
+    }
+
+    // Dipakai saat hutang/piutang dihapus karena transaksi terkait dihapus/diedit.
+    function revertDebtBeforeRemove(d, fallbackAmount = 0) {
+      if (!d) return;
+      if (debtPayments(d).length) {
+        reverseAllDebtPayments(d);
+      } else if (d.status === 'Lunas') {
+        const wField = walletKeyFromLabel(d.settledWallet || 'Kas (Tunai)');
+        const paidDebtAmt = Number(d.amount || 0) > 0 ? Number(d.amount || 0) : Number(fallbackAmount || 0);
+        if (d.type === 'Piutang') state.wallets[wField] = Number(state.wallets[wField] || 0) - paidDebtAmt;
+        else state.wallets[wField] = Number(state.wallets[wField] || 0) + paidDebtAmt;
+      }
+    }
+
+    function openDebtPayModal(idx) {
+      const d = state.debts[idx];
+      if (!d) return;
+      if (d.status === 'Lunas') return alert('Hutang/piutang ini sudah Lunas.');
+      const sisa = Number(d.amount || 0);
+      document.getElementById('debtPayIndex').value = idx;
+      document.getElementById('debtPayDate').value = todayStr();
+      document.getElementById('debtPayAmount').value = sisa;
+      document.getElementById('debtPayAmount').max = sisa;
+      document.getElementById('debtPayNote').value = '';
+      document.getElementById('debtPayWallet').value = document.getElementById('debtSettlementWallet')?.value || 'Kas (Tunai)';
+      const paid = debtPaidAmount(d);
+      document.getElementById('debtPayInfo').innerHTML = `
+        <p class="font-bold text-slate-800">${escapeHtml(d.type)} — ${escapeHtml(d.name)}</p>
+        <p>${escapeHtml(d.desc || '')}</p>
+        <p>Sisa sekarang: <b>${rp(sisa)}</b>${paid > 0 ? ` • Sudah dibayar: ${rp(paid)}` : ''}</p>
+        <p class="text-[11px] text-slate-500">${d.type === 'Hutang' ? 'Uang keluar dari dompet yang dipilih dan tercatat di Buku Kas.' : 'Uang masuk ke dompet yang dipilih dan tercatat di Buku Kas.'}</p>`;
+      const m = document.getElementById('debtPayModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeDebtPayModal() {
+      const m = document.getElementById('debtPayModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function saveDebtPayment() {
+      const idx = Number(document.getElementById('debtPayIndex').value);
+      const d = state.debts[idx];
+      if (!d) return;
+      const amt = Number(document.getElementById('debtPayAmount').value || 0);
+      const wallet = document.getElementById('debtPayWallet').value;
+      const date = document.getElementById('debtPayDate').value || todayStr();
+      const note = document.getElementById('debtPayNote').value.trim();
+      const sisa = Number(d.amount || 0);
+      if (amt <= 0) return alert('Masukkan nominal pembayaran yang valid.');
+      if (amt > sisa) return alert(`Nominal melebihi sisa ${d.type === 'Hutang' ? 'hutang' : 'piutang'} (${rp(sisa)}).`);
+      if (d.type === 'Hutang' && !confirmWalletMinus(walletKeyFromLabel(wallet), amt, 'pembayaran hutang ini')) return;
+      applyDebtPayment(d, { date, amount: amt, wallet, note });
+      logAudit('Hutang Piutang', `${d.type === 'Hutang' ? 'Bayar' : 'Terima'} ${d.type} ${d.name} - ${rp(amt)} (${wallet})`);
+      closeDebtPayModal();
+      renderAll();
+      syncPushToSheets();
+    }
+
     function setDebtStatus(idx, nextStatus) {
       const d = state.debts[idx];
       if (!d || d.status === nextStatus) return;
       const amt = Number(d.amount || 0);
       const chosenWallet = document.getElementById('debtSettlementWallet')?.value || 'Kas (Tunai)';
-      const walletKey = chosenWallet === 'QRIS' ? 'qris' : 'tunai';
+      const walletKey = walletKeyFromLabel(chosenWallet);
 
       if (nextStatus === 'Lunas' && d.status !== 'Lunas') {
-        if (d.type === 'Piutang') {
-          state.wallets[walletKey] = Number(state.wallets[walletKey] || 0) + amt;
+        if (amt > 0) {
+          if (d.type === 'Hutang' && !confirmWalletMinus(walletKey, amt, 'pelunasan hutang ini')) { renderAll(); return; }
+          applyDebtPayment(d, { date: todayStr(), amount: amt, wallet: chosenWallet, note: 'Pelunasan' });
+          logAudit('Hutang Piutang', `Lunas ${d.type} ${d.name} - ${rp(amt)} (${chosenWallet})`);
         } else {
-          if (!confirmWalletMinus(walletKey, amt, 'pelunasan hutang ini')) return;
-          state.wallets[walletKey] = Number(state.wallets[walletKey] || 0) - amt;
+          d.status = 'Lunas';
+          d.settledWallet = chosenWallet;
         }
-        d.settledWallet = chosenWallet;
       } else if (nextStatus === 'Belum Lunas' && d.status === 'Lunas') {
-        const prevKey = d.settledWallet === 'QRIS' ? 'qris' : 'tunai';
-        if (d.type === 'Piutang') {
-          state.wallets[prevKey] = Number(state.wallets[prevKey] || 0) - amt;
+        if (debtPayments(d).length) {
+          reverseAllDebtPayments(d);
         } else {
-          state.wallets[prevKey] = Number(state.wallets[prevKey] || 0) + amt;
+          const prevKey = walletKeyFromLabel(d.settledWallet || 'Kas (Tunai)');
+          if (d.type === 'Piutang') state.wallets[prevKey] = Number(state.wallets[prevKey] || 0) - amt;
+          else state.wallets[prevKey] = Number(state.wallets[prevKey] || 0) + amt;
         }
         delete d.settledWallet;
+        d.status = 'Belum Lunas';
       }
-      d.status = nextStatus;
       renderAll();
       syncPushToSheets();
     }
@@ -5879,16 +6169,30 @@
       try {
         initScanAudio();
         if (!scanAudioCtx) return;
+        const t = scanAudioCtx.currentTime;
+        // Bunyi "tit" ala scanner kasir toko: nada tinggi tajam ~2,6 kHz, pendek dan langsung putus.
         const osc = scanAudioCtx.createOscillator();
+        const harm = scanAudioCtx.createOscillator();
         const gain = scanAudioCtx.createGain();
+        const gain2 = scanAudioCtx.createGain();
         osc.type = 'square';
-        osc.frequency.value = 1900;
-        gain.gain.setValueAtTime(0.18, scanAudioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, scanAudioCtx.currentTime + 0.09);
+        osc.frequency.setValueAtTime(2650, t);
+        harm.type = 'sine';
+        harm.frequency.setValueAtTime(5300, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(0.22, t + 0.004);
+        gain.gain.setValueAtTime(0.22, t + 0.07);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+        gain2.gain.setValueAtTime(0.07, t);
+        gain2.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
         osc.connect(gain);
+        harm.connect(gain2);
         gain.connect(scanAudioCtx.destination);
-        osc.start();
-        osc.stop(scanAudioCtx.currentTime + 0.1);
+        gain2.connect(scanAudioCtx.destination);
+        osc.start(t);
+        harm.start(t);
+        osc.stop(t + 0.115);
+        harm.stop(t + 0.1);
       } catch (e) {}
     }
 
@@ -6187,13 +6491,16 @@
       const mSales = state.sales.filter(s => cleanDate(s.date).startsWith(ym));
       const mCash = state.cash.filter(c => cleanDate(c.date).startsWith(ym));
       const mPurchases = state.purchases.filter(p => cleanDate(p.date).startsWith(ym));
+      const mDeposits = mPurchases.filter(p => p.kind === 'deposit');
+      const mStockPurchases = mPurchases.filter(p => p.kind !== 'deposit');
 
       const omzetFisik = mSales.filter(s => s.kind !== 'Jasa Digital').reduce((a, b) => a + Number(b.total || 0), 0);
       const omzetDigital = mSales.filter(s => s.kind === 'Jasa Digital').reduce((a, b) => a + Number(b.total || 0), 0);
       const totalOmzet = omzetFisik + omzetDigital;
       const laba = mSales.reduce((a, b) => a + Number(b.profit || 0), 0);
-      const keluar = mCash.filter(c => c.type === 'Keluar').reduce((a, b) => a + Number(b.amount || 0), 0);
-      const totalKulakan = mPurchases.reduce((a, b) => a + Number(b.total || 0), 0);
+      const keluar = mCash.filter(c => c.type === 'Keluar' && !isCashTransfer(c)).reduce((a, b) => a + Number(b.amount || 0), 0);
+      const totalKulakan = mStockPurchases.reduce((a, b) => a + Number(b.total || 0), 0);
+      const totalDeposit = mDeposits.reduce((a, b) => a + Number(b.unitPrice || b.total || 0), 0);
       const labaBersih = laba - keluar;
 
       const dashContainer = document.getElementById('dashRekapCards');
@@ -6213,6 +6520,7 @@
             <p class="text-xs text-slate-500">Pengeluaran & Kulakan</p>
             <p class="text-lg font-extrabold text-rose-600 mt-1">${rp(keluar)}</p>
             <p class="text-[11px] text-slate-500 mt-1">Total Kulakan Bulan Ini: ${rp(totalKulakan)}</p>
+            <p class="text-[11px] text-slate-500">Isi Saldo/Deposit (pindah dompet): ${rp(totalDeposit)}</p>
           </div>
         `;
       }
@@ -6247,6 +6555,7 @@
             <h3 class="font-bold text-sm text-slate-700 mb-2">Ringkasan Arus Bulanan (${ym})</h3>
             <div class="flex justify-between py-1 border-b border-slate-200/70"><span>Jumlah Transaksi Penjualan</span><span class="font-semibold">${mSales.length} transaksi</span></div>
             <div class="flex justify-between py-1 border-b border-slate-200/70"><span>Total Pembelian / Kulakan</span><span class="font-semibold">${rp(totalKulakan)}</span></div>
+            <div class="flex justify-between py-1 border-b border-slate-200/70"><span>Isi Saldo / Deposit (bukan biaya)</span><span class="font-semibold">${rp(totalDeposit)}</span></div>
             <div class="flex justify-between py-1"><span>Estimasi Laba Bersih</span><span class="font-extrabold ${labaBersih >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${rp(labaBersih)}</span></div>
           </div>
         `;
@@ -7252,7 +7561,7 @@
           <td class="whitespace-nowrap">${escapeHtml(p.payMethod)}</td>
           <td class="whitespace-nowrap space-x-2">
             <button type="button" onclick="editPurchase(${idx})" class="text-indigo-600 hover:underline text-xs font-medium">Edit</button>
-            <button type="button" onclick="openReturModal('purchase', ${idx})" class="text-sky-600 hover:underline text-xs font-medium">Retur</button>
+            ${p.kind === 'deposit' ? '' : `<button type="button" onclick="openReturModal('purchase', ${idx})" class="text-sky-600 hover:underline text-xs font-medium">Retur</button>`}
             <button type="button" onclick="deletePurchase(${idx})" class="text-rose-600 hover:underline text-xs font-medium">Hapus</button>
           </td>
         </tr>
@@ -7284,7 +7593,7 @@
               </div>
               <div class="flex justify-end gap-2 pt-1.5 border-t border-slate-200/80">
                 <button type="button" onclick="editPurchase(${idx})" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold">Edit</button>
-                <button type="button" onclick="openReturModal('purchase', ${idx})" class="px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold">Retur</button>
+                ${p.kind === 'deposit' ? '' : `<button type="button" onclick="openReturModal('purchase', ${idx})" class="px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold">Retur</button>`}
                 <button type="button" onclick="deletePurchase(${idx})" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold">Hapus</button>
               </div>
             </div>
@@ -7310,7 +7619,7 @@
       const monthCashEntries = state.cash.filter(c => cleanDate(c.date).startsWith(activeKasMonth));
       const totalKasMasuk = monthCashEntries.filter(c => c.type === 'Masuk').reduce((a, b) => a + Number(b.amount || 0), 0);
       const totalKasKeluar = monthCashEntries.filter(c => c.type !== 'Masuk').reduce((a, b) => a + Number(b.amount || 0), 0);
-      const totalSaldoKas = Number(state.wallets.tunai || 0) + Number(state.wallets.qris || 0);
+      const totalSaldoKas = Number(state.wallets.tunai || 0) + Number(state.wallets.qris || 0) + Number(state.wallets.agen || 0);
       const kasMasukEl = document.getElementById('kasTotalMasuk');
       const kasKeluarEl = document.getElementById('kasTotalKeluar');
       const kasBersihEl = document.getElementById('kasTotalBersih');
@@ -7322,7 +7631,7 @@
       if (kasMasukEl) kasMasukEl.textContent = rp(totalKasMasuk);
       if (kasKeluarEl) kasKeluarEl.textContent = rp(totalKasKeluar);
       if (kasBersihEl) kasBersihEl.textContent = rp(totalSaldoKas);
-      if (kasSaldoSubEl) kasSaldoSubEl.textContent = `Tunai: ${rp(state.wallets.tunai)} • QRIS: ${rp(state.wallets.qris)}`;
+      if (kasSaldoSubEl) kasSaldoSubEl.textContent = `Tunai: ${rp(state.wallets.tunai)} • QRIS: ${rp(state.wallets.qris)} • Agen Digital: ${rp(state.wallets.agen)}`;
 
       document.getElementById('cashTableBody').innerHTML = filteredCash.length ? filteredCash.map(c => `
         <tr class="border-b">
@@ -7374,10 +7683,11 @@
           <td class="py-2">${cleanDate(d.date)}${debtDueBadge(d)}</td>
           <td class="${d.type === 'Piutang' ? 'text-rose-600' : 'text-amber-600'} font-semibold">${escapeHtml(d.type)}</td>
           <td class="font-medium">${escapeHtml(d.name)}</td>
-          <td>${escapeHtml(d.desc)}</td>
-          <td class="font-bold">${rp(d.amount)}</td>
+          <td>${escapeHtml(d.desc)}${debtPaymentsHtml(d)}</td>
+          <td class="font-bold">${rp(d.amount)}${debtPaidAmount(d) > 0 ? `<div class="text-[10px] font-normal text-slate-500">Awal ${rp(debtOriginalAmount(d))} • Dibayar ${rp(debtPaidAmount(d))}</div>` : ''}</td>
           <td><span class="px-2 py-0.5 rounded-full text-xs ${d.status === 'Lunas' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${escapeHtml(d.status)}</span></td>
-          <td>
+          <td class="whitespace-nowrap">
+            ${d.status !== 'Lunas' ? `<button type="button" onclick="openDebtPayModal(${idx})" class="mb-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg px-2 py-1 text-xs font-semibold">Cicil</button><br>` : ''}
             <select onchange="setDebtStatus(${idx}, this.value)" class="border rounded-lg px-2 py-1 text-xs font-medium bg-white">
               <option value="Belum Lunas" ${d.status !== 'Lunas' ? 'selected' : ''}>Belum Lunas</option>
               <option value="Lunas" ${d.status === 'Lunas' ? 'selected' : ''}>Lunas</option>
@@ -7399,15 +7709,22 @@
                 </div>
                 <p class="text-sm font-bold text-slate-800 mt-1">${escapeHtml(d.name)}</p>
                 <p class="text-xs text-slate-500 break-words">${escapeHtml(d.desc)}</p>
+                ${debtPaymentsHtml(d)}
               </div>
-              <p class="text-sm font-extrabold text-slate-900 shrink-0">${rp(d.amount)}</p>
+              <div class="text-right shrink-0">
+                <p class="text-sm font-extrabold text-slate-900">${rp(d.amount)}</p>
+                ${debtPaidAmount(d) > 0 ? `<p class="text-[10px] text-slate-500">Awal ${rp(debtOriginalAmount(d))}</p><p class="text-[10px] text-slate-500">Dibayar ${rp(debtPaidAmount(d))}</p>` : ''}
+              </div>
             </div>
             <div class="flex items-center justify-between pt-1.5 border-t border-slate-200/80">
               <span class="text-[11px] text-slate-500">Ubah Status:</span>
-              <select onchange="setDebtStatus(${idx}, this.value)" class="border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-white">
-                <option value="Belum Lunas" ${d.status !== 'Lunas' ? 'selected' : ''}>Belum Lunas</option>
-                <option value="Lunas" ${d.status === 'Lunas' ? 'selected' : ''}>Lunas</option>
-              </select>
+              <div class="flex items-center gap-1.5">
+                ${d.status !== 'Lunas' ? `<button type="button" onclick="openDebtPayModal(${idx})" class="bg-indigo-600 text-white px-2.5 py-1.5 rounded-xl text-xs font-semibold">Cicil</button>` : ''}
+                <select onchange="setDebtStatus(${idx}, this.value)" class="border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-white">
+                  <option value="Belum Lunas" ${d.status !== 'Lunas' ? 'selected' : ''}>Belum Lunas</option>
+                  <option value="Lunas" ${d.status === 'Lunas' ? 'selected' : ''}>Lunas</option>
+                </select>
+              </div>
             </div>
           </div>
         `).join('') : '<div class="text-center text-xs text-slate-400 py-5">Tidak ada data hutang/piutang yang sesuai filter.</div>';
