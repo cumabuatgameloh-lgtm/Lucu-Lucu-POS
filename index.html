@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#4338ca" />
-  <meta name="app-version" content="13.22.0" />
+  <meta name="app-version" content="13.23.0" />
   <meta name="app-build" content="0" />
   <meta name="app-build-time" content="" />
   <link rel="manifest" href="./manifest.json" />
@@ -687,6 +687,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h2 class="font-bold text-base md:text-lg">Rekap Bulanan</h2>
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openDailyReportModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-3 py-1.5 text-xs font-semibold">📅 Laporan Harian</button>
             <button type="button" onclick="openItemReportModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-3 py-1.5 text-xs font-semibold">📊 Laporan Per Barang</button>
             <input type="month" id="rekapMonthPicker" onchange="syncRekapMonth('tab')" class="border rounded-xl px-3 py-1.5 text-sm" />
           </div>
@@ -1702,6 +1703,33 @@
     </div>
   </div>
 
+  <!-- Modal Laporan Penjualan Harian -->
+  <div id="dailyReportModal" class="fixed inset-0 bg-black/60 backdrop-blur-[1px] hidden items-end md:items-center justify-center p-0 md:p-4 z-50 overflow-y-auto">
+    <div class="bg-white w-full md:max-w-3xl rounded-t-3xl md:rounded-3xl shadow-2xl p-4 space-y-3 max-h-[94vh] overflow-y-auto">
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div><h3 class="font-bold text-base">📅 Laporan Penjualan Harian</h3><p class="text-xs text-slate-500">Ringkasan penjualan satu hari, lalu cetak bila perlu.</p></div>
+        <div class="flex gap-2">
+          <button type="button" onclick="printDailyReport()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold">Cetak / PDF</button>
+          <button type="button" onclick="closeDailyReportModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-end gap-2">
+        <div><label class="text-xs text-slate-500">Tanggal</label><input type="date" id="dailyReportDate" onchange="renderDailyReport()" class="border rounded-xl px-2.5 py-1.5 text-xs w-full mt-1" /></div>
+        <button type="button" onclick="shiftDailyReport(-1)" class="border border-slate-200 hover:bg-slate-50 rounded-xl px-3 py-1.5 text-xs font-semibold">◀ Sebelumnya</button>
+        <button type="button" onclick="setDailyReportToday()" class="bg-slate-100 hover:bg-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold">Hari Ini</button>
+        <button type="button" onclick="shiftDailyReport(1)" class="border border-slate-200 hover:bg-slate-50 rounded-xl px-3 py-1.5 text-xs font-semibold">Berikutnya ▶</button>
+      </div>
+      <div id="dailyReportSummary" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
+      <div id="dailyReportPayments" class="text-xs"></div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead><tr class="border-b text-slate-500"><th class="py-1">Jam</th><th>Jenis</th><th>Rincian</th><th>Qty</th><th>Bayar</th><th class="text-right">Total</th><th class="text-right">Laba</th></tr></thead>
+          <tbody id="dailyReportTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DEFAULT_SCRIPT_URL = '';
     const STORAGE_KEY = 'bukutoko_pro_v2';
@@ -2543,6 +2571,119 @@
         ${rows.map(r => `<tr><td>${escapeHtml(r.name)}</td><td>${r.qty}</td><td style="text-align:right">${rp(r.omzet)}</td><td style="text-align:right">${rp(r.modal)}</td><td style="text-align:right">${rp(r.laba)}</td></tr>`).join('')}
         </tbody></table>
         <p style="margin-top:8px">Total Omzet: ${rp(totalOmzet)}<br>Total Modal: ${rp(totalModal)}<br>Total Laba: ${rp(totalOmzet - totalModal)}</p>`;
+      window.print();
+    }
+
+    // ==== LAPORAN PENJUALAN HARIAN ====
+    function formatDateLongId(dateStr) {
+      const d = new Date(String(dateStr || '') + 'T00:00:00');
+      if (isNaN(d.getTime())) return String(dateStr || '');
+      try {
+        return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      } catch (e) {
+        return cleanDate(dateStr);
+      }
+    }
+
+    function openDailyReportModal() {
+      const inp = document.getElementById('dailyReportDate');
+      if (inp && !inp.value) inp.value = todayStr();
+      renderDailyReport();
+      const m = document.getElementById('dailyReportModal');
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+
+    function closeDailyReportModal() {
+      const m = document.getElementById('dailyReportModal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function setDailyReportToday() {
+      const inp = document.getElementById('dailyReportDate');
+      if (inp) inp.value = todayStr();
+      renderDailyReport();
+    }
+
+    function shiftDailyReport(delta) {
+      const inp = document.getElementById('dailyReportDate');
+      if (!inp) return;
+      const base = inp.value ? new Date(inp.value + 'T00:00:00') : new Date();
+      if (isNaN(base.getTime())) return;
+      base.setDate(base.getDate() + Number(delta || 0));
+      inp.value = formatLocalDate(base);
+      renderDailyReport();
+    }
+
+    function buildDailyReportData(dateStr) {
+      const day = cleanDate(dateStr);
+      const sales = state.sales
+        .filter(s => cleanDate(s.date) === day)
+        .slice()
+        .sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
+      const omzetFisik = sales.filter(s => s.kind !== 'Jasa Digital').reduce((a, b) => a + Number(b.total || 0), 0);
+      const omzetDigital = sales.filter(s => s.kind === 'Jasa Digital').reduce((a, b) => a + Number(b.total || 0), 0);
+      const omzet = omzetFisik + omzetDigital;
+      const modal = sales.reduce((a, b) => a + Number(b.modalTotal || 0), 0);
+      const laba = sales.reduce((a, b) => a + Number(b.profit || 0), 0);
+      const paySummary = {};
+      sales.forEach(s => {
+        const m = s.payMethod || 'Kas (Tunai)';
+        paySummary[m] = (paySummary[m] || 0) + Number(s.total || 0);
+      });
+      return { day, sales, omzetFisik, omzetDigital, omzet, modal, laba, paySummary };
+    }
+
+    function renderDailyReport() {
+      const inp = document.getElementById('dailyReportDate');
+      const dateStr = (inp && inp.value) || todayStr();
+      const data = buildDailyReportData(dateStr);
+      const sumBox = document.getElementById('dailyReportSummary');
+      const payBox = document.getElementById('dailyReportPayments');
+      const body = document.getElementById('dailyReportTableBody');
+      if (!sumBox || !body) return;
+
+      sumBox.innerHTML = `
+        <div class="bg-slate-50 rounded-xl p-2"><p class="text-slate-500">Omzet Fisik</p><p class="font-bold mt-0.5">${rp(data.omzetFisik)}</p></div>
+        <div class="bg-slate-50 rounded-xl p-2"><p class="text-slate-500">Omzet Digital</p><p class="font-bold mt-0.5">${rp(data.omzetDigital)}</p></div>
+        <div class="bg-indigo-50 rounded-xl p-2"><p class="text-indigo-700">Total Omzet</p><p class="font-bold text-indigo-800 mt-0.5">${rp(data.omzet)}</p></div>
+        <div class="bg-slate-50 rounded-xl p-2"><p class="text-slate-500">Modal</p><p class="font-bold mt-0.5">${rp(data.modal)}</p></div>
+        <div class="bg-emerald-50 rounded-xl p-2"><p class="text-emerald-700">Laba Kotor</p><p class="font-bold text-emerald-800 mt-0.5">${rp(data.laba)}</p></div>
+        <div class="bg-slate-50 rounded-xl p-2"><p class="text-slate-500">Transaksi</p><p class="font-bold mt-0.5">${data.sales.length} transaksi</p></div>`;
+
+      if (payBox) {
+        const entries = Object.entries(data.paySummary);
+        payBox.innerHTML = entries.length
+          ? `<div class="bg-slate-50 rounded-xl p-2.5"><p class="font-semibold text-slate-600 mb-1">Metode Pembayaran</p>${entries.map(([k, v]) => `<div class="flex justify-between py-0.5 border-b border-slate-200/60 last:border-0"><span>${escapeHtml(k)}</span><span class="font-semibold">${rp(v)}</span></div>`).join('')}</div>`
+          : '';
+      }
+
+      body.innerHTML = data.sales.length ? data.sales.map(s => `
+        <tr class="border-b border-slate-100">
+          <td class="py-1.5 whitespace-nowrap">${escapeHtml(s.time || '-')}</td>
+          <td class="whitespace-nowrap">${escapeHtml(s.kind || 'Barang Fisik')}</td>
+          <td>${escapeHtml(s.summary || '')}${s.returned ? ' <span class="text-[10px] text-rose-600 font-semibold">Retur</span>' : ''}${s.customer ? `<span class="block text-[11px] text-slate-500">${escapeHtml(s.customer)}</span>` : ''}</td>
+          <td>${getSaleTotalQty(s)}</td>
+          <td class="whitespace-nowrap">${escapeHtml(s.payMethod || 'Kas (Tunai)')}</td>
+          <td class="text-right font-semibold whitespace-nowrap">${rp(s.total)}</td>
+          <td class="text-right font-semibold whitespace-nowrap ${Number(s.profit || 0) >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${rp(s.profit)}</td>
+        </tr>`).join('')
+        : '<tr><td colspan="7" class="py-4 text-center text-slate-400">Belum ada penjualan pada tanggal ini.</td></tr>';
+    }
+
+    function printDailyReport() {
+      const inp = document.getElementById('dailyReportDate');
+      const dateStr = (inp && inp.value) || todayStr();
+      const data = buildDailyReportData(dateStr);
+      const area = document.getElementById('printArea');
+      if (!area) return window.print();
+      const payRows = Object.entries(data.paySummary).map(([k, v]) => `<tr><td colspan="5">${escapeHtml(k)}</td><td style="text-align:right">${rp(v)}</td><td></td></tr>`).join('');
+      area.innerHTML = `<h2 style="text-align:center;margin:0">${escapeHtml(state.store.name)}</h2>
+        <p style="text-align:center;margin:2px 0 8px">Laporan Penjualan Harian<br>${escapeHtml(formatDateLongId(dateStr))}</p>
+        <table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr><th style="text-align:left;border-bottom:1px solid #000">Jam</th><th style="text-align:left;border-bottom:1px solid #000">Rincian</th><th style="border-bottom:1px solid #000">Qty</th><th style="text-align:left;border-bottom:1px solid #000">Bayar</th><th style="text-align:right;border-bottom:1px solid #000">Total</th><th style="text-align:right;border-bottom:1px solid #000">Laba</th></tr></thead><tbody>
+        ${data.sales.length ? data.sales.map(s => `<tr><td style="vertical-align:top">${escapeHtml(s.time || '-')}</td><td>${escapeHtml(s.summary || '')}${s.customer ? `<br><span style="font-size:9px">${escapeHtml(s.customer)}</span>` : ''}</td><td style="text-align:center;vertical-align:top">${getSaleTotalQty(s)}</td><td style="vertical-align:top">${escapeHtml(s.payMethod || 'Kas (Tunai)')}</td><td style="text-align:right;vertical-align:top">${rp(s.total)}</td><td style="text-align:right;vertical-align:top">${rp(s.profit)}</td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center">Belum ada penjualan.</td></tr>'}
+        </tbody></table>
+        ${payRows ? `<p style="margin:8px 0 2px"><b>Per Metode Bayar</b></p><table style="width:100%;border-collapse:collapse;font-size:11px" border="0"><tbody>${payRows}</tbody></table>` : ''}
+        <p style="margin-top:8px">Jumlah Transaksi: ${data.sales.length}<br>Omzet Fisik: ${rp(data.omzetFisik)}<br>Omzet Digital: ${rp(data.omzetDigital)}<br>Total Omzet: ${rp(data.omzet)}<br>Total Modal: ${rp(data.modal)}<br>Total Laba Kotor: ${rp(data.laba)}</p>`;
       window.print();
     }
 
