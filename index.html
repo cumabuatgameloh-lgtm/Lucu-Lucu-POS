@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#4338ca" />
-  <meta name="app-version" content="13.23.0" />
+  <meta name="app-version" content="13.24.0" />
   <meta name="app-build" content="0" />
   <meta name="app-build-time" content="" />
   <link rel="manifest" href="./manifest.json" />
@@ -1675,8 +1675,11 @@
       <input type="text" id="cashCloseNote" placeholder="Catatan (opsional)" class="border rounded-xl px-3 py-2 text-sm w-full" />
       <button type="button" onclick="submitCashClose()" class="w-full bg-slate-800 hover:bg-slate-900 text-white py-2.5 rounded-xl text-sm font-bold">Simpan Tutup Kasir</button>
       <div class="border-t pt-2">
-        <p class="text-xs font-bold text-slate-700 mb-1">Tutup kasir terakhir</p>
-        <div id="cashCloseHistory" class="space-y-1 text-[11px] text-slate-600"></div>
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <p class="text-xs font-bold text-slate-700">Riwayat Tutup Kasir</p>
+          <span id="cashCloseHistoryCount" class="text-[11px] text-slate-500"></span>
+        </div>
+        <div id="cashCloseHistory" class="space-y-1 text-[11px] text-slate-600 max-h-48 overflow-y-auto"></div>
       </div>
     </div>
   </div>
@@ -2489,9 +2492,11 @@
 
     function renderCashCloseHistory() {
       const box = document.getElementById('cashCloseHistory');
+      const countEl = document.getElementById('cashCloseHistoryCount');
       if (!box) return;
-      const list = Array.isArray(state.cashClosings) ? state.cashClosings.slice(0, 5) : [];
-      box.innerHTML = list.length ? list.map(c => `<div class="flex justify-between gap-2 border-b border-slate-100 py-1"><span>${escapeHtml(c.date)} ${escapeHtml(c.time || '')}</span><span class="font-semibold ${Number(c.diff) === 0 ? 'text-emerald-600' : 'text-rose-600'}">${Number(c.diff) === 0 ? 'Cocok' : (Number(c.diff) > 0 ? '+' : '') + rp(c.diff)}</span></div>`).join('') : '<p class="text-slate-400">Belum ada tutup kasir.</p>';
+      const list = Array.isArray(state.cashClosings) ? state.cashClosings : [];
+      if (countEl) countEl.textContent = list.length ? list.length + ' catatan' : '';
+      box.innerHTML = list.length ? list.map(c => `<div class="border-b border-slate-100 py-1.5"><div class="flex justify-between gap-2"><span class="font-semibold text-slate-700">${escapeHtml(c.date)} ${escapeHtml(c.time || '')}</span><span class="font-semibold ${Number(c.diff) === 0 ? 'text-emerald-600' : 'text-rose-600'}">${Number(c.diff) === 0 ? 'Cocok' : (Number(c.diff) > 0 ? '+' : '') + rp(c.diff)}</span></div><div class="text-[10px] text-slate-500">Sistem ${rp(c.expected)} · Fisik ${rp(c.actual)}${c.note ? ' · ' + escapeHtml(c.note) : ''}</div></div>`).join('') : '<p class="text-slate-400">Belum ada tutup kasir.</p>';
     }
 
     // ==== LAPORAN LABA PER BARANG ====
@@ -2813,13 +2818,30 @@
         ]);
       });
 
+      const tutupKasirSheet = [
+        ['no', 'tanggal', 'jam', 'kas_sistem', 'uang_fisik', 'selisih', 'catatan', '_raw_json']
+      ];
+      (Array.isArray(state.cashClosings) ? state.cashClosings : []).forEach((c, i) => {
+        tutupKasirSheet.push([
+          i + 1,
+          cleanDate(c.date),
+          c.time || '',
+          Number(c.expected || 0),
+          Number(c.actual || 0),
+          Number(c.diff || 0),
+          c.note || '',
+          JSON.stringify(c)
+        ]);
+      });
+
       return {
         Identitas_Dompet: identitasSheet,
         Master_Stok: stokSheet,
         Penjualan: penjualanSheet,
         Pembelian: pembelianSheet,
         Buku_Kas: kasSheet,
-        Hutang_Piutang: hutangSheet
+        Hutang_Piutang: hutangSheet,
+        Tutup_Kasir: tutupKasirSheet
       };
     }
 
@@ -3038,6 +3060,39 @@
         state.debts = nextDebts;
       }
 
+      const tcRows = sheetsObj.Tutup_Kasir;
+      if (Array.isArray(tcRows) && tcRows.length > 1) {
+        const nextClosings = [];
+        for (let i = 1; i < tcRows.length; i++) {
+          const r = tcRows[i];
+          let parsed = null;
+          try { parsed = JSON.parse(String(r[7] || '')); } catch (e) {}
+          if (parsed && typeof parsed === 'object') {
+            nextClosings.push({
+              ...parsed,
+              id: parsed.id || generateUniqueId(),
+              date: cleanDate(parsed.date || r[1]),
+              time: String(parsed.time || r[2] || ''),
+              expected: Number(parsed.expected !== undefined ? parsed.expected : (r[3] || 0)),
+              actual: Number(parsed.actual !== undefined ? parsed.actual : (r[4] || 0)),
+              diff: Number(parsed.diff !== undefined ? parsed.diff : (r[5] || 0)),
+              note: String(parsed.note || r[6] || '')
+            });
+          } else if (String(r[1] || '').trim()) {
+            nextClosings.push({
+              id: generateUniqueId(),
+              date: cleanDate(r[1]),
+              time: String(r[2] || ''),
+              expected: Number(r[3] || 0),
+              actual: Number(r[4] || 0),
+              diff: Number(r[5] || 0),
+              note: String(r[6] || '')
+            });
+          }
+        }
+        state.cashClosings = nextClosings;
+      }
+
       localStorage.removeItem(PENDING_SYNC_KEY);
       saveLocal(false);
     }
@@ -3165,7 +3220,7 @@
 
     function sheetsPayloadHasAnyData(sheetsObj) {
       if (!sheetsObj || typeof sheetsObj !== 'object') return false;
-      const keys = ['Master_Stok', 'Penjualan', 'Pembelian', 'Buku_Kas', 'Hutang_Piutang'];
+      const keys = ['Master_Stok', 'Penjualan', 'Pembelian', 'Buku_Kas', 'Hutang_Piutang', 'Tutup_Kasir'];
       for (const k of keys) {
         if (Array.isArray(sheetsObj[k]) && sheetsObj[k].length > 1) return true;
       }
@@ -8163,7 +8218,7 @@ function doGet(e) {
   var token = e && e.parameter ? String(e.parameter.token || '') : '';
   if (TOKEN && token !== TOKEN) return jsonOut({ ok: false, error: 'Token sinkronisasi salah' });
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var tabNames = ['Identitas_Dompet', 'Master_Stok', 'Penjualan', 'Pembelian', 'Buku_Kas', 'Hutang_Piutang'];
+  var tabNames = ['Identitas_Dompet', 'Master_Stok', 'Penjualan', 'Pembelian', 'Buku_Kas', 'Hutang_Piutang', 'Tutup_Kasir'];
   var sheetsData = {};
   tabNames.forEach(function(name) {
     var sh = ss.getSheetByName(name);
