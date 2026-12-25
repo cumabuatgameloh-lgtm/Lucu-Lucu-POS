@@ -1,1 +1,1 @@
-Versi 13.21.0: isi saldo agen digital tercatat lengkap di Buku Kas dan Riwayat Pembelian, transfer dompet bisa ke Saldo Agen Digital, pelunasan dan cicilan hutang/piutang masuk Buku Kas, plus perbaikan bunyi beep scanner.
+Versi 13.22.0: fitur Pinjam Kas internal (talangan) di Hutang Piutang, ambil pinjaman, setor/cicil, hapuskan pinjaman macet, semua tercatat di Buku Kas dan ringkasan Beranda, plus isi saldo agen digital, transfer dompet ke Saldo Agen Digital, dan pelunasan serta cicilan hutang/piutang.

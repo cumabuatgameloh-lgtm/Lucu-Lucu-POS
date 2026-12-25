@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="theme-color" content="#4338ca" />
-  <meta name="app-version" content="13.21.0" />
+  <meta name="app-version" content="13.22.0" />
   <meta name="app-build" content="0" />
   <meta name="app-build-time" content="" />
   <link rel="manifest" href="./manifest.json" />
@@ -205,6 +205,7 @@
           </div>
           <p id="cardPiutang" class="text-sm font-bold text-rose-600 mt-1">Piutang: Rp 0</p>
           <p id="cardHutang" class="text-sm font-bold text-amber-600">Hutang: Rp 0</p>
+          <p id="cardPinjaman" class="text-sm font-bold text-indigo-600">Pinjaman Kas: Rp 0</p>
         </div>
       </div>
 
@@ -641,8 +642,10 @@
           <div>
             <h2 class="font-bold text-base">Buku Hutang & Piutang</h2>
             <p class="text-xs text-slate-500">Klik Cicil untuk bayar sebagian, atau ubah status ke Lunas untuk melunasi sisa. Semua pembayaran masuk Buku Kas.</p>
+            <p id="debtPinjamanSummary" class="text-xs font-semibold text-indigo-700 mt-1">Pinjaman Kas berjalan: Rp 0</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openLoanModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold">+ Ambil Pinjaman Kas</button>
             <label class="text-xs font-semibold text-slate-600">Dompet Pelunasan:</label>
             <select id="debtSettlementWallet" class="border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-slate-50">
               <option value="Kas (Tunai)">Kas (Tunai)</option>
@@ -656,6 +659,7 @@
             <option value="ALL">Semua Tipe</option>
             <option value="Piutang">Piutang (Kasbon)</option>
             <option value="Hutang">Hutang Supplier</option>
+            <option value="Pinjaman Kas">Pinjaman Kas</option>
           </select>
           <select id="filterDebtStatus" onchange="renderAll()" class="border rounded-xl px-2.5 py-1.5 text-xs bg-white">
             <option value="ALL">Semua Status</option>
@@ -1311,6 +1315,50 @@
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeDepositModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100">Batal</button>
         <button type="button" id="depositSaveBtn" onclick="saveDeposit()" class="px-4 py-2 rounded-xl text-sm bg-indigo-600 text-white font-semibold">Simpan Deposit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Ambil Pinjaman Kas -->
+  <div id="loanModal" class="fixed inset-0 bg-black/60 backdrop-blur-[1px] hidden items-end md:items-center justify-center p-0 md:p-4 z-50 overflow-y-auto">
+    <div class="bg-white rounded-t-3xl md:rounded-2xl p-4 md:p-5 max-w-md w-full space-y-3 shadow-xl mobile-bottom-sheet">
+      <div class="w-10 h-1.5 bg-slate-300 rounded-full mx-auto -mt-1 mb-1 md:hidden"></div>
+      <h3 class="font-bold text-lg">Ambil Pinjaman Kas</h3>
+      <p class="text-[11px] text-slate-500">Uang kas keluar sebagai pinjaman ke orang. Bukan biaya usaha, tetapi tercatat di Buku Kas dan Hutang Piutang.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-xs text-slate-500">Tanggal</label>
+          <input type="date" id="loanDate" class="border rounded-xl px-3 py-2 text-sm w-full mt-1" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-500">Nominal (Rp)</label>
+          <input type="number" id="loanAmount" placeholder="Contoh: 100000" class="border rounded-xl px-3 py-2 text-sm w-full mt-1" />
+        </div>
+      </div>
+      <div>
+        <label class="text-xs text-slate-500">Nama Peminjam</label>
+        <input type="text" id="loanName" placeholder="Contoh: Pemilik / Karyawan" class="border rounded-xl px-3 py-2 text-sm w-full mt-1" />
+      </div>
+      <div>
+        <label class="text-xs text-slate-500">Sumber Dana</label>
+        <select id="loanWallet" class="border rounded-xl px-3 py-2 text-sm w-full mt-1">
+          <option value="Kas (Tunai)">Kas (Tunai)</option>
+          <option value="QRIS">QRIS</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-xs text-slate-500">Jatuh Tempo</label>
+          <input type="date" id="loanDueDate" class="border rounded-xl px-3 py-2 text-sm w-full mt-1" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-500">Catatan</label>
+          <input type="text" id="loanNote" placeholder="Opsional" class="border rounded-xl px-3 py-2 text-sm w-full mt-1" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeLoanModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100">Batal</button>
+        <button type="button" onclick="saveLoan()" class="px-4 py-2 rounded-xl text-sm bg-indigo-600 text-white font-semibold">Simpan Pinjaman</button>
       </div>
     </div>
   </div>
@@ -3893,6 +3941,9 @@
       if (c.isTransfer) return true;
       return /^(Transfer ke|Transfer dari|Isi Saldo Agen Digital)/.test(String(c.desc || ''));
     }
+    function isCashNonExpense(c) {
+      return isCashTransfer(c) || !!(c && c.isLoan);
+    }
     function confirmWalletMinus(walletKey, amount, purpose) {
       const bal = Number(state.wallets[walletKey] || 0);
       const nominal = Number(amount || 0);
@@ -5105,9 +5156,10 @@
       const isInstallment = d.payments.length > 0;
       const cashId = generateUniqueId();
       const rec = { id: generateUniqueId(), cashId, date: payment.date || todayStr(), amount: amt, wallet: label, note: payment.note || '' };
-      const descBase = d.type === 'Hutang'
-        ? (isInstallment ? `Cicilan Hutang (${d.name})` : `Pembayaran Hutang (${d.name})`)
-        : (isInstallment ? `Cicilan Piutang (${d.name})` : `Pembayaran Piutang (${d.name})`);
+      let descBase;
+      if (d.type === 'Hutang') descBase = isInstallment ? `Cicilan Hutang (${d.name})` : `Pembayaran Hutang (${d.name})`;
+      else if (d.type === 'Pinjaman Kas') descBase = isInstallment ? `Cicilan Pinjaman Kas (${d.name})` : `Setoran Pinjaman Kas (${d.name})`;
+      else descBase = isInstallment ? `Cicilan Piutang (${d.name})` : `Pembayaran Piutang (${d.name})`;
       state.cash.unshift({
         id: cashId,
         debtId: d.id || '',
@@ -5195,11 +5247,84 @@
       const note = document.getElementById('debtPayNote').value.trim();
       const sisa = Number(d.amount || 0);
       if (amt <= 0) return alert('Masukkan nominal pembayaran yang valid.');
-      if (amt > sisa) return alert(`Nominal melebihi sisa ${d.type === 'Hutang' ? 'hutang' : 'piutang'} (${rp(sisa)}).`);
+      if (amt > sisa) return alert(`Nominal melebihi sisa ${d.type === 'Hutang' ? 'hutang' : (d.type === 'Pinjaman Kas' ? 'pinjaman' : 'piutang')} (${rp(sisa)}).`);
       if (d.type === 'Hutang' && !confirmWalletMinus(walletKeyFromLabel(wallet), amt, 'pembayaran hutang ini')) return;
       applyDebtPayment(d, { date, amount: amt, wallet, note });
       logAudit('Hutang Piutang', `${d.type === 'Hutang' ? 'Bayar' : 'Terima'} ${d.type} ${d.name} - ${rp(amt)} (${wallet})`);
       closeDebtPayModal();
+      renderAll();
+      syncPushToSheets();
+    }
+
+    function openLoanModal() {
+      document.getElementById('loanDate').value = todayStr();
+      document.getElementById('loanAmount').value = '';
+      document.getElementById('loanName').value = '';
+      document.getElementById('loanWallet').value = 'Kas (Tunai)';
+      document.getElementById('loanDueDate').value = '';
+      document.getElementById('loanNote').value = '';
+      const m = document.getElementById('loanModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeLoanModal() {
+      const m = document.getElementById('loanModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function saveLoan() {
+      const date = document.getElementById('loanDate').value || todayStr();
+      const amt = Number(document.getElementById('loanAmount').value || 0);
+      const name = document.getElementById('loanName').value.trim();
+      const wallet = document.getElementById('loanWallet').value;
+      const dueDate = document.getElementById('loanDueDate').value || '';
+      const note = document.getElementById('loanNote').value.trim();
+      if (!name) return alert('Isi nama peminjam.');
+      if (amt <= 0) return alert('Masukkan nominal pinjaman yang valid.');
+      const wKey = walletKeyFromLabel(wallet);
+      if (!confirmWalletMinus(wKey, amt, 'pinjaman kas ini')) return;
+      state.wallets[wKey] = Number(state.wallets[wKey] || 0) - amt;
+      const loanId = generateUniqueId();
+      state.cash.unshift({
+        id: generateUniqueId(),
+        date,
+        type: 'Keluar',
+        desc: note ? `Pinjaman kas ke ${name} - ${note}` : `Pinjaman kas ke ${name}`,
+        amount: amt,
+        wallet,
+        loanId,
+        isLoan: true
+      });
+      state.debts.unshift({
+        id: loanId,
+        date,
+        type: 'Pinjaman Kas',
+        name,
+        amount: amt,
+        originalAmount: amt,
+        status: 'Belum Lunas',
+        dueDate,
+        desc: note || 'Pinjaman kas internal',
+        loanWallet: wallet
+      });
+      logAudit('Pinjaman Kas', `Ambil pinjaman ${name} - ${rp(amt)} (${wallet})`);
+      closeLoanModal();
+      renderAll();
+      syncPushToSheets();
+    }
+    function writeOffLoan(idx) {
+      const d = state.debts[idx];
+      if (!d || d.type !== 'Pinjaman Kas' || d.status === 'Lunas') return;
+      const sisa = Number(d.amount || 0);
+      if (sisa <= 0) return;
+      const note = prompt(`Hapuskan sisa pinjaman ${d.name} sebesar ${rp(sisa)}?\n\nPinjaman yang dihapuskan dicatat sebagai kerugian. Tulis catatan penghapusan:`);
+      if (note === null) return;
+      if (!confirm(`Hapuskan pinjaman ${d.name} sebesar ${rp(sisa)}? Tindakan ini tidak bisa dibatalkan.`)) return;
+      d.writeOff = { date: todayStr(), amount: sisa, note: note.trim() || 'Dihapuskan' };
+      d.amount = 0;
+      d.status = 'Lunas';
+      d.settledWallet = d.loanWallet || 'Kas (Tunai)';
+      logAudit('Pinjaman Kas', `Hapuskan pinjaman ${d.name} - ${rp(sisa)}`);
       renderAll();
       syncPushToSheets();
     }
@@ -5221,6 +5346,10 @@
           d.settledWallet = chosenWallet;
         }
       } else if (nextStatus === 'Belum Lunas' && d.status === 'Lunas') {
+        if (d.writeOff) {
+          d.amount = Number(d.amount || 0) + Number(d.writeOff.amount || 0);
+          delete d.writeOff;
+        }
         if (debtPayments(d).length) {
           reverseAllDebtPayments(d);
         } else {
@@ -6498,10 +6627,11 @@
       const omzetDigital = mSales.filter(s => s.kind === 'Jasa Digital').reduce((a, b) => a + Number(b.total || 0), 0);
       const totalOmzet = omzetFisik + omzetDigital;
       const laba = mSales.reduce((a, b) => a + Number(b.profit || 0), 0);
-      const keluar = mCash.filter(c => c.type === 'Keluar' && !isCashTransfer(c)).reduce((a, b) => a + Number(b.amount || 0), 0);
+      const keluar = mCash.filter(c => c.type === 'Keluar' && !isCashNonExpense(c)).reduce((a, b) => a + Number(b.amount || 0), 0);
       const totalKulakan = mStockPurchases.reduce((a, b) => a + Number(b.total || 0), 0);
       const totalDeposit = mDeposits.reduce((a, b) => a + Number(b.unitPrice || b.total || 0), 0);
-      const labaBersih = laba - keluar;
+      const totalWriteOff = state.debts.filter(d => d.writeOff && cleanDate(d.writeOff.date).startsWith(ym)).reduce((a, b) => a + Number(b.writeOff.amount || 0), 0);
+      const labaBersih = laba - keluar - totalWriteOff;
 
       const dashContainer = document.getElementById('dashRekapCards');
       if (dashContainer) {
@@ -6521,6 +6651,7 @@
             <p class="text-lg font-extrabold text-rose-600 mt-1">${rp(keluar)}</p>
             <p class="text-[11px] text-slate-500 mt-1">Total Kulakan Bulan Ini: ${rp(totalKulakan)}</p>
             <p class="text-[11px] text-slate-500">Isi Saldo/Deposit (pindah dompet): ${rp(totalDeposit)}</p>
+            ${totalWriteOff > 0 ? `<p class="text-[11px] text-slate-500">Pinjaman dihapuskan (kerugian): ${rp(totalWriteOff)}</p>` : ''}
           </div>
         `;
       }
@@ -6556,6 +6687,7 @@
             <div class="flex justify-between py-1 border-b border-slate-200/70"><span>Jumlah Transaksi Penjualan</span><span class="font-semibold">${mSales.length} transaksi</span></div>
             <div class="flex justify-between py-1 border-b border-slate-200/70"><span>Total Pembelian / Kulakan</span><span class="font-semibold">${rp(totalKulakan)}</span></div>
             <div class="flex justify-between py-1 border-b border-slate-200/70"><span>Isi Saldo / Deposit (bukan biaya)</span><span class="font-semibold">${rp(totalDeposit)}</span></div>
+            <div class="flex justify-between py-1 border-b border-slate-200/70"><span>Pinjaman Kas Dihapuskan (kerugian)</span><span class="font-semibold">${rp(totalWriteOff)}</span></div>
             <div class="flex justify-between py-1"><span>Estimasi Laba Bersih</span><span class="font-extrabold ${labaBersih >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${rp(labaBersih)}</span></div>
           </div>
         `;
@@ -7335,6 +7467,11 @@
       const totHutang = state.debts.filter(d => d.type === 'Hutang' && d.status !== 'Lunas').reduce((a, b) => a + Number(b.amount || 0), 0);
       document.getElementById('cardPiutang').textContent = 'Piutang: ' + rp(totPiutang);
       document.getElementById('cardHutang').textContent = 'Hutang: ' + rp(totHutang);
+      const totPinjaman = state.debts.filter(d => d.type === 'Pinjaman Kas' && d.status !== 'Lunas').reduce((a, b) => a + Number(b.amount || 0), 0);
+      const cardPinjamanEl = document.getElementById('cardPinjaman');
+      if (cardPinjamanEl) cardPinjamanEl.textContent = 'Pinjaman Kas: ' + rp(totPinjaman);
+      const debtPinjamanEl = document.getElementById('debtPinjamanSummary');
+      if (debtPinjamanEl) debtPinjamanEl.textContent = 'Pinjaman Kas berjalan: ' + rp(totPinjaman);
 
       const lowItems = state.stock.filter(s => Number(s.qty || 0) <= 5);
       document.getElementById('lowStockList').innerHTML = lowItems.length
@@ -7681,13 +7818,14 @@
       document.getElementById('debtTableBody').innerHTML = filteredDebts.length ? filteredDebts.map(({ d, idx }) => `
         <tr class="border-b">
           <td class="py-2">${cleanDate(d.date)}${debtDueBadge(d)}</td>
-          <td class="${d.type === 'Piutang' ? 'text-rose-600' : 'text-amber-600'} font-semibold">${escapeHtml(d.type)}</td>
+          <td class="${d.type === 'Piutang' ? 'text-rose-600' : (d.type === 'Pinjaman Kas' ? 'text-indigo-600' : 'text-amber-600')} font-semibold">${escapeHtml(d.type)}</td>
           <td class="font-medium">${escapeHtml(d.name)}</td>
-          <td>${escapeHtml(d.desc)}${debtPaymentsHtml(d)}</td>
+          <td>${escapeHtml(d.desc)}${debtPaymentsHtml(d)}${d.writeOff ? `<div class="mt-1 text-[11px] text-slate-500">Dihapuskan ${cleanDate(d.writeOff.date)}: ${rp(d.writeOff.amount)} • ${escapeHtml(d.writeOff.note || '')}</div>` : ''}</td>
           <td class="font-bold">${rp(d.amount)}${debtPaidAmount(d) > 0 ? `<div class="text-[10px] font-normal text-slate-500">Awal ${rp(debtOriginalAmount(d))} • Dibayar ${rp(debtPaidAmount(d))}</div>` : ''}</td>
-          <td><span class="px-2 py-0.5 rounded-full text-xs ${d.status === 'Lunas' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${escapeHtml(d.status)}</span></td>
+          <td>${d.writeOff ? `<span class="px-2 py-0.5 rounded-full text-xs bg-slate-200 text-slate-700">Dihapuskan</span>` : `<span class="px-2 py-0.5 rounded-full text-xs ${d.status === 'Lunas' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${escapeHtml(d.status)}</span>`}</td>
           <td class="whitespace-nowrap">
-            ${d.status !== 'Lunas' ? `<button type="button" onclick="openDebtPayModal(${idx})" class="mb-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg px-2 py-1 text-xs font-semibold">Cicil</button><br>` : ''}
+            ${d.status !== 'Lunas' ? `<button type="button" onclick="openDebtPayModal(${idx})" class="mb-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg px-2 py-1 text-xs font-semibold">${d.type === 'Pinjaman Kas' ? 'Setor/Cicil' : 'Cicil'}</button><br>` : ''}
+            ${d.type === 'Pinjaman Kas' && d.status !== 'Lunas' ? `<button type="button" onclick="writeOffLoan(${idx})" class="mb-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg px-2 py-1 text-xs font-semibold">Hapuskan</button><br>` : ''}
             <select onchange="setDebtStatus(${idx}, this.value)" class="border rounded-lg px-2 py-1 text-xs font-medium bg-white">
               <option value="Belum Lunas" ${d.status !== 'Lunas' ? 'selected' : ''}>Belum Lunas</option>
               <option value="Lunas" ${d.status === 'Lunas' ? 'selected' : ''}>Lunas</option>
@@ -7704,12 +7842,13 @@
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="text-[11px] text-slate-500 font-semibold">${cleanDate(d.date)}</span>${debtDueBadge(d)}
-                  <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${d.type === 'Piutang' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">${escapeHtml(d.type)}</span>
-                  <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${d.status === 'Lunas' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${escapeHtml(d.status)}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${d.type === 'Piutang' ? 'bg-rose-100 text-rose-700' : (d.type === 'Pinjaman Kas' ? 'bg-indigo-100 text-indigo-700' : 'bg-amber-100 text-amber-800')}">${escapeHtml(d.type)}</span>
+                  ${d.writeOff ? `<span class="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-slate-200 text-slate-700">Dihapuskan</span>` : `<span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${d.status === 'Lunas' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${escapeHtml(d.status)}</span>`}
                 </div>
                 <p class="text-sm font-bold text-slate-800 mt-1">${escapeHtml(d.name)}</p>
                 <p class="text-xs text-slate-500 break-words">${escapeHtml(d.desc)}</p>
                 ${debtPaymentsHtml(d)}
+                ${d.writeOff ? `<div class="mt-1 text-[11px] text-slate-500">Dihapuskan ${cleanDate(d.writeOff.date)}: ${rp(d.writeOff.amount)} • ${escapeHtml(d.writeOff.note || '')}</div>` : ''}
               </div>
               <div class="text-right shrink-0">
                 <p class="text-sm font-extrabold text-slate-900">${rp(d.amount)}</p>
@@ -7719,7 +7858,8 @@
             <div class="flex items-center justify-between pt-1.5 border-t border-slate-200/80">
               <span class="text-[11px] text-slate-500">Ubah Status:</span>
               <div class="flex items-center gap-1.5">
-                ${d.status !== 'Lunas' ? `<button type="button" onclick="openDebtPayModal(${idx})" class="bg-indigo-600 text-white px-2.5 py-1.5 rounded-xl text-xs font-semibold">Cicil</button>` : ''}
+                ${d.status !== 'Lunas' ? `<button type="button" onclick="openDebtPayModal(${idx})" class="bg-indigo-600 text-white px-2.5 py-1.5 rounded-xl text-xs font-semibold">${d.type === 'Pinjaman Kas' ? 'Setor/Cicil' : 'Cicil'}</button>` : ''}
+                ${d.type === 'Pinjaman Kas' && d.status !== 'Lunas' ? `<button type="button" onclick="writeOffLoan(${idx})" class="bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-1.5 rounded-xl text-xs font-semibold">Hapuskan</button>` : ''}
                 <select onchange="setDebtStatus(${idx}, this.value)" class="border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-white">
                   <option value="Belum Lunas" ${d.status !== 'Lunas' ? 'selected' : ''}>Belum Lunas</option>
                   <option value="Lunas" ${d.status === 'Lunas' ? 'selected' : ''}>Lunas</option>
