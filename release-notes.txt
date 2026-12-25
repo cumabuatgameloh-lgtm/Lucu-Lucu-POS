@@ -1,1 +1,1 @@
-Versi 13.24.0: Riwayat Tutup Kasir kini tampil lengkap (semua catatan, bisa digulir) di modal Tutup Kasir, dan data tutup kasir ikut disinkronkan ke Google Sheets di tab Tutup_Kasir.
+Versi 13.25.0: Export Excel kini menyertakan sheet Tutup_Kasir (No, Tanggal, Jam, KasSistem, UangFisik, Selisih, Catatan).
